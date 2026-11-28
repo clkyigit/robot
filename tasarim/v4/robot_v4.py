@@ -319,7 +319,7 @@ def kafa(x, y, z):
 
 
 BURC_L = GOBEK_L - 0.3                 # flanş iç yüzünden kafa burnuna (16.3)
-BURC_D = 7.85                        # ÖLÇ: 608 deliğine sıkı geçmeli (8.0); gevşekse 7.95 yap
+BURC_D = 7.95                        # ÖLÇ: 608 deliğine sıkı geçmeli (8.0); gevşekse 7.95 yap
 def mil_burcu(x, y, z):   # kendi koordinatı: flanş tablada, mil +z
     p = U(cyl(x, y, z, "z", (0, 0), 6.0, 0, 2.0), cyl(x, y, z, "z", (0, 0), BURC_D / 2, 2.0 - 0.01, 2.0 + BURC_L))
     p = D(p, cyl(x, y, z, "z", (0, 0), 1.7, -1, 20))
