@@ -25,9 +25,11 @@ DUVAR = 2.4
 SV_L, SV_W, SV_H = 45.2, 24.7, 35.0
 SV_MIL_UC = 11.0            # ÖLÇ: mil merkezi -> yakın uç
 SV_CIKINTI = 6.0            # ÖLÇ: servo üst yüzü -> korna dış yüzü
-KORNA_D = 20.0              # ÖLÇ: korna çapı
+KORNA_D = 20.0              # baskı korna çapı (kafadaki delik Ø23)
+KORNA_T = 5.5               # baskı korna kalınlığı (servo yüzü +0.5 -> kol iç yüzü)
+SPLINE_D, SPLINE_L = 5.7, 3.5   # ÖLÇ: 25T/Ø5.9 mile sıkı geçme (metal diş plastiğe yol açar)
 KORNA_DELIK_C = 14.0        # ÖLÇ: korna vida çemberi
-KORNA_VIDA = 2.5            # ÖLÇ: korna vida geçiş deliği (M2 ise 2.4, M3 ise 3.3)
+KORNA_VIDA = 3.4            # M3 geçiş (kornada M3 insert)
 
 # Pi 5 (85 x 56, delikler 58 x 49, kenardan 3.5) DİK durur: uzun kenar yatay (x), kart düzlemi xz.
 # Kartın alt yüzü öne (-y) bakar, bileşenler + HAT arkaya (+y). SD ucu -x, USB/Ethernet ucu +x,
@@ -256,14 +258,14 @@ def boyun(x, y, z):
     for i in range(4):
         a = math.radians(45 + 90 * i)
         cx, cy = KORNA_DELIK_C / 2 * math.cos(a), KORNA_DELIK_C / 2 * math.sin(a)
-        kes += [cyl(x, y, z, "z", (cx, cy), KORNA_VIDA / 2, z0 - 1, z1 + 1), cyl(x, y, z, "z", (cx, cy), 2.6, z1 - 2, z1 + 1)]
+        kes += [cyl(x, y, z, "z", (cx, cy), KORNA_VIDA / 2, z0 - 1, z1 + 1), cyl(x, y, z, "z", (cx, cy), 3.0, z1 - 2, z1 + 1)]
     # sağ kol: tilt kornası
     kes.append(cyl(x, y, z, "x", (0, EKSEN_Z), 4.0, KOL_IC - 1, KOL_IC + KOL_T + 1))
     for i in range(4):
         a = math.radians(45 + 90 * i)
         cy, cz = KORNA_DELIK_C / 2 * math.cos(a), EKSEN_Z + KORNA_DELIK_C / 2 * math.sin(a)
         kes += [cyl(x, y, z, "x", (cy, cz), KORNA_VIDA / 2, KOL_IC - 1, KOL_IC + KOL_T + 1),
-                cyl(x, y, z, "x", (cy, cz), 2.6, KOL_IC + KOL_T - 2, KOL_IC + KOL_T + 1)]
+                cyl(x, y, z, "x", (cy, cz), 3.0, KOL_IC + KOL_T - 2, KOL_IC + KOL_T + 1)]
     # sol kol: 2 x 608ZZ dışarıdan basılır, içte 2 mm omuz; baskı mil burcu + M3 vida mil olur
     kes += [cyl(x, y, z, "x", (0, EKSEN_Z), R608[1] / 2 + 0.05, -KOL_IC - GOBEK_L - 1, -KOL_IC - 2),
             cyl(x, y, z, "x", (0, EKSEN_Z), 8.0, -KOL_IC - 3, -KOL_IC + 1)]
@@ -287,7 +289,7 @@ def kafa(x, y, z):
     cep = I(cep, sphere(x, y, z, (0, 0, 0), K_IC + 0.5))
     # sol mil yuvası (M3 insert) + dış pul
     # sol mil: iç bileziklere dayanan Ø11 burun; mil burcu + M3 vida dışarıdan buraya sıkılır
-    mil = U(cyl(x, y, z, "x", (0, 0), 5.5, -KOL_IC - 2, -DUZ_X + 0.01),
+    mil = U(cyl(x, y, z, "x", (0, 0), 5.5, -KOL_IC + 0.3, -DUZ_X + 0.01),
             cyl(x, y, z, "x", (0, 0), 12.0, -DUZ_X + 0.5, -DUZ_X + DUVAR + 9))
     # ekran yatağı (ön duvarın arkası)
     ekran = D(cyl(x, y, z, "y", (0, EKRAN_Z), EKRAN_KART / 2 + 2.4, YUZ_Y + DUVAR - 0.01, YUZ_Y + DUVAR + EKRAN_KALINLIK),
@@ -301,7 +303,7 @@ def kafa(x, y, z):
     kes = [cyl(x, y, z, "y", (0, EKRAN_Z), EKRAN_PENCERE / 2, YUZ_Y - 5, YUZ_Y + DUVAR + 0.01),   # ekran penceresi
            cyl(x, y, z, "y", (0, KAM_Z), KAM_LENS_D / 2, YUZ_Y - 5, KAM_KART_Y),                 # kamera lensi
            cyl(x, y, z, "x", (0, 0), 11.5, SV_T_YUZ - 0.5, DUZ_X + 1),                          # sağ: korna deliği
-           cyl(x, y, z, "x", (0, 0), 2.0, -KOL_IC - 3, -KOL_IC - 2 + 9)]                          # sol: M3 insert (9 derin)
+           cyl(x, y, z, "x", (0, 0), 2.0, -KOL_IC - 3, -KOL_IC + 0.3 + 9)]                        # sol: M3 insert (9 derin)
     for dx, dz in KAM_DELIK:   # M2 vida yüzden, somun kartın arkasında
         kes += [cyl(x, y, z, "y", (dx, KAM_Z + dz), 1.15, YUZ_Y - 1, KAM_KART_Y + 1),
                 cyl(x, y, z, "y", (dx, KAM_Z + dz), 2.1, YUZ_Y - 1, YUZ_Y + 1.2)]
@@ -316,11 +318,23 @@ def kafa(x, y, z):
     return D(k, Un(*kes))
 
 
+BURC_L = GOBEK_L - 0.3                 # flanş iç yüzünden kafa burnuna (16.3)
 BURC_D = 7.85                        # ÖLÇ: 608 deliğine sıkı geçmeli (8.0); gevşekse 7.95 yap
 def mil_burcu(x, y, z):   # kendi koordinatı: flanş tablada, mil +z
-    p = U(cyl(x, y, z, "z", (0, 0), 6.0, 0, 2.0), cyl(x, y, z, "z", (0, 0), BURC_D / 2, 2.0 - 0.01, 2.0 + R608[2] * RUL_SAYI))
+    p = U(cyl(x, y, z, "z", (0, 0), 6.0, 0, 2.0), cyl(x, y, z, "z", (0, 0), BURC_D / 2, 2.0 - 0.01, 2.0 + BURC_L))
     p = D(p, cyl(x, y, z, "z", (0, 0), 1.7, -1, 20))
     return D(p, cyl(x, y, z, "z", (0, 0), 2.9, -1, 1.2, 1.7))    # M3 başı için havşa
+
+
+def korna(x, y, z):   # 2 adet bas. Kendi koordinatı: servo tarafı z=0, dış yüz z=KORNA_T
+    p = cyl(x, y, z, "z", (0, 0), KORNA_D / 2, 0, KORNA_T)
+    kes = [cyl(x, y, z, "z", (0, 0), SPLINE_D / 2, -1, SPLINE_L),                 # 25T mil (sıkı geçme)
+           cyl(x, y, z, "z", (0, 0), 1.7, -1, KORNA_T + 1),                       # M3 merkez vidası
+           cyl(x, y, z, "z", (0, 0), 3.2, KORNA_T - 2.5, KORNA_T + 1)]            # vida başı
+    for i in range(4):
+        a = math.radians(45 + 90 * i)
+        kes.append(cyl(x, y, z, "z", (KORNA_DELIK_C / 2 * math.cos(a), KORNA_DELIK_C / 2 * math.sin(a)), 2.0, KORNA_T - 4.5, KORNA_T + 1))
+    return D(p, Un(*kes))
 
 
 def kafa_on(x, y, z):   return I(kafa(x, y, z), y - BOLME_Y)
@@ -383,7 +397,8 @@ PARTS = {
     "kelepce":   (kelepce, ((-6, 6), (-24, 24), (-0.5, 4)), lambda v: v),
     "boyun":     (boyun, ((-KOL_IC - GOBEK_L - 1, KOL_IC + KOL_T + 1), (-33, 33), (BOYUN_Z0 - 0.5, EKSEN_Z + KOL_W / 2 + 0.5)),
                   lambda v: v - np.array([0, 0, BOYUN_Z0])),
-    "mil_burcu": (mil_burcu, ((-7, 7), (-7, 7), (-0.5, 17)), lambda v: v),
+    "mil_burcu": (mil_burcu, ((-7, 7), (-7, 7), (-0.5, 19)), lambda v: v),
+    "korna":     (lambda x, y, z: korna(x, y, z), ((-11, 11), (-11, 11), (-0.5, KORNA_T + 0.5)), lambda v: v),
     "kafa_on":   (kafa_on, ((-K_R - 1, K_R + 1), (YUZ_Y - 0.5, BOLME_Y + 0.5), (-K_R - 1, K_R + 1)),
                   lambda v: to_bed(rot_x(v, 90))),   # yüz tablada
     "kafa_arka": (kafa_arka, ((-K_R - 1, K_R + 1), (BOLME_Y - 0.5, K_R + 1), (-K_R - 1, K_R + 1)),

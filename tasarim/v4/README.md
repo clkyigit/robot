@@ -13,6 +13,7 @@ Boy ≈ 232 mm, gövde Ø110 × 114, kafa Ø106.
 | boyun | pan kornasına oturan çatal, solda 2 × 608ZZ göbeği | tabla aşağıda | yok |
 | kafa_on | yüz: ekran + kamera | yüz tablada | yok/az |
 | kafa_arka | tilt servo yuvası | ayrım yüzü tablada | ağaç (iç) |
+| korna (2 adet) | servo miline sıkı geçen baskı korna, ortada M3 vida, 4 × M3 insert | düz | yok |
 | mil_burcu | 608'lerin içinden geçen 8 mm mil (M3 vida ortasından) | flanş tablada | yok |
 
 PLA veya PETG, 0.2 mm, 3 duvar, %20 dolgu.
@@ -26,7 +27,7 @@ PLA veya PETG, 0.2 mm, 3 duvar, %20 dolgu.
 - M3 heat-set insert × 14 (gövde 4+3, kapak 2, kafa_on 4, kafa_arka 1); M3 vida: 4×8 (alt plaka), 3×8 (kapak), 2×10 (kelepçe), 4×16 (kafa)
 - M2.5 × 10–12 × 4 (Pi, önden HAT direklerine)
 - M2 × 10 vida + M2 somun × 4 (kamera: vida yüzden, somun kartın arkasında)
-- Korna vidaları (servo ile gelir) × 8
+- Korna: metal korna yok → baskı korna × 2 (25T mile Ø5.7 sıkı geçme, ilk takışta mile bastırarak diş açılır) + 8 × M3 insert + 8 × M3×8 + 2 × M3×6 merkez vidası
 
 ## Yerleşim
 - Pi 5 **dik**: uzun kenar yatay, kartın alt yüzü öne, HAT arkaya. GPIO üstte, arkaya bakar.
@@ -46,5 +47,5 @@ PLA veya PETG, 0.2 mm, 3 duvar, %20 dolgu.
 7. Kafayı çatala: sağda korna (4 vida, merkez vidası koldaki delikten); solda mil_burcu dışarıdan rulmanlara, M3 vida burcun ortasından kafadaki insert'e. Kafa serbest dönecek kadar sık. Burç 608'e gevşek gelirse `BURC_D` değerini 7.95 yap.
 
 ## ÖLÇ (doğrula)
-Servo mil konumu (uçtan 11 mm), korna çapı/vida çemberi (Ø20 / Ø14), ekran kartı çapı (Ø40) ve penceresi (Ø33),
+Servo mil konumu (uçtan 11 mm), mil çıkıntısı (korna yuvası 3.5 mm derin), ekran kartı çapı (Ø40) ve penceresi (Ø33),
 kamera lens yüksekliği, Pi+HAT yığın yüksekliği (38 mm), SD yuvasının yeri, açılı USB-C fişinin boyu, DC jak deliği, kamera delik aralığı (21 × 12.5).
