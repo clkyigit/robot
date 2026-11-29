@@ -90,7 +90,7 @@ KABLO_R = 24.0                      # boyun tablasındaki delik / kapaktaki yay 
 R608 = (8.0, 22.0, 7.0)             # 608ZZ: iç, dış, kalınlık
 RUL_SAYI = 2
 GOBEK_L = R608[2] * RUL_SAYI + 2.0   # sol kol göbeği: 2 rulman + 2 mm omuz
-KAFA_VIDA = [(-28.0, 28.0), (-28.0, -28.0), (28.0, -28.0), (0.0, -42.0)]  # (x, z)
+KAFA_VIDA = [(-28.0, 28.0), (-28.0, -28.0), (28.0, -28.0), (-14.0, 42.0)]  # (x, z); alt-orta ekran soketine boş
 
 # ---------------- SDF temel parçalar ----------------------------------------
 f32 = np.float32
@@ -332,6 +332,8 @@ def kafa(x, y, z):
         kes += [cyl(x, y, z, "y", (px, pz), 2.0, BOLME_Y - 7, BOLME_Y),            # ön: insert Ø4
                 cyl(x, y, z, "y", (px, pz), 1.7, BOLME_Y - 0.1, BOLME_Y + 10.1),  # arka: geçiş
                 cyl(x, y, z, "y", (px, pz), 3.3, BOLME_Y + 10, 80)]               # vida başı kanalı
+    # ekranın dilindeki kare soket (pin başlığı + dupont yuvaları) için arkada boşluk
+    kes.append(box(x, y, z, -13, 13, YUZ_Y + DUVAR + EKRAN_ON + 1.0, -6, EKRAN_Z - 36, EKRAN_Z - 14))
     return D(k, Un(*kes))
 
 

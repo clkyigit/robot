@@ -46,6 +46,7 @@ dummies = {
     "kamera lensi":  lambda x, y, z: box(x, y, z, -5.65, 5.65, YUZ_Y + 0.5, KAM_KART_Y, lz - 5.65, lz + 5.65),
     "ekran dili":    lambda x, y, z: box(x, y, z - EKSEN_Z, -12, 12, YUZ_Y + DUVAR + EKRAN_ON, YUZ_Y + DUVAR + EKRAN_ON + 1.6, EKRAN_Z - 26, EKRAN_Z - 18),
     "2x 608ZZ":      lambda x, y, z: cyl(x, y, z - EKSEN_Z, "x", (0, 0), R608[1] / 2, -KOL_IC - GOBEK_L, -KOL_IC - 2),
+    "ekran soketi":  lambda x, y, z: box(x, y, z - EKSEN_Z, -11, 11, YUZ_Y + DUVAR + EKRAN_ON + 1.6, -8, EKRAN_Z - 34, EKRAN_Z - 16),
     "kablo demeti":  lambda x, y, z: box(x, y, z, KABLO_X - 4, KABLO_X + 4, -7, 7, BOYUN_Z0 + BOYUN_T + 1, EKSEN_Z - 40),
     "M3 vida":       lambda x, y, z: cyl(x, y, z - EKSEN_Z, "x", (0, 0), 1.5, -KOL_IC - GOBEK_L - 2, -KOL_IC - GOBEK_L - 2 + 25),
 }
