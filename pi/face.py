@@ -123,9 +123,17 @@ class GC9A01:
         self.command(0x2B, [0, 0, 0, 239])
         self.write_ram(buf)
 
-    def write_ram(self, buf: bytes, chunk: int = 4096) -> None:
+    @staticmethod
+    def _bufsiz() -> int:
+        try:
+            return int(pathlib.Path("/sys/module/spidev/parameters/bufsiz").read_text())
+        except (OSError, ValueError):
+            return 4096
+
+    def write_ram(self, buf: bytes, chunk: int | None = None) -> None:
         """Görüntüyü parça parça yazar. spidev her 4 KB'de CS'yi bırakıyor; bazı ekranlar o zaman
         yazmayı keser ve görüntü sadece üstte kalır. İlk parça 0x2C, kalanlar 0x3C (yazmaya devam)."""
+        chunk = chunk or self._bufsiz()
         for i in range(0, len(buf), chunk):
             self.command(0x2C if i == 0 else 0x3C, buf[i:i + chunk])
 
