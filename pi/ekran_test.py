@@ -58,11 +58,12 @@ def dene(adim, dc, rst, hz, mode):
 
 import sys
 YUZ = "--yuz" in sys.argv
+HZ = int(sys.argv[sys.argv.index("--hz") + 1]) if "--hz" in sys.argv else 8_000_000
 if "--surekli" in sys.argv or YUZ:          # kablo oynatma testi: 8 MHz, her turda baştan kurar
     tur = 0
     while True:
         tur += 1
-        dene(f"tur {tur}", 25, 27, 8_000_000, 0)
+        dene(f"tur {tur}", 25, 27, HZ, 0)
 
 adim = 0
 for dc, rst in ((25, 27), (27, 25)):          # DC ve RST kabloları yer değiştirmiş olabilir
