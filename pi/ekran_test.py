@@ -39,8 +39,6 @@ def dene(adim, dc, rst, hz, mode):
         d.command(0x29)
         for ad, c in RENK.items():
             print(f"   ekran şimdi {ad} olmalı", flush=True)
-            d.command(0x2A, [0, 0, 0, 239])
-            d.command(0x2B, [0, 0, 0, 239])
             d.write_ram(bytes([c >> 8, c & 0xFF]) * (240 * 240))
             time.sleep(1.5)
         d.close()

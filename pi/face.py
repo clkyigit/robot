@@ -32,6 +32,7 @@ FPS = float(os.environ.get("FACE_FPS", "15"))
 ROTATE = int(os.environ.get("FACE_ROTATE", "0"))
 BGR = os.environ.get("FACE_BGR", "1") != "0"
 INVERT = os.environ.get("FACE_INVERT", "1") != "0"
+BANT = int(os.environ.get("FACE_BANT", "8"))        # her yazmada kaç satır (parazite dayanıklılık)
 IDLE = os.environ.get("FACE_IDLE", "merakli")      # robotun kendi seçtiği dinlenme yüzü
 
 # GC9A01 başlatma dizisi (yaygın kullanılan sürücülerden)
@@ -119,8 +120,6 @@ class GC9A01:
         a = np.asarray(img.convert("RGB"), dtype=np.uint16)
         rgb565 = ((a[..., 0] >> 3) << 11) | ((a[..., 1] >> 2) << 5) | (a[..., 2] >> 3)
         buf = rgb565.astype(">u2").tobytes()
-        self.command(0x2A, [0, 0, 0, 239])
-        self.command(0x2B, [0, 0, 0, 239])
         self.write_ram(buf)
 
     @staticmethod
@@ -133,9 +132,19 @@ class GC9A01:
     def write_ram(self, buf: bytes, chunk: int | None = None) -> None:
         """Görüntüyü parça parça yazar. spidev her 4 KB'de CS'yi bırakıyor; bazı ekranlar o zaman
         yazmayı keser ve görüntü sadece üstte kalır. İlk parça 0x2C, kalanlar 0x3C (yazmaya devam)."""
-        chunk = chunk or self._bufsiz()
-        for i in range(0, len(buf), chunk):
-            self.command(0x2C if i == 0 else 0x3C, buf[i:i + chunk])
+        # Bant bant yaz: her bant için adres penceresi baştan verilir. Uzun kabloda bir parazit yazmayı
+        # keserse yalnızca o bant etkilenir, sonraki bant temiz başlar (FACE_BANT satır, 0 = tek parça).
+        rows = BANT if BANT else 240
+        step = rows * 240 * 2
+        for i in range(0, len(buf), step):
+            y0 = i // 480
+            y1 = min(239, y0 + rows - 1)
+            self.command(0x2A, [0, 0, 0, 239])
+            self.command(0x2B, [0, y0, 0, y1])
+            part = buf[i:i + step]
+            n = chunk or self._bufsiz()
+            for j in range(0, len(part), n):
+                self.command(0x2C if j == 0 else 0x3C, part[j:j + n])
 
     def close(self) -> None:
         try:
