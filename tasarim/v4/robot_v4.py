@@ -32,10 +32,10 @@ KORNA_DELIK_C = 14.0        # ÖLÇ: korna vida çemberi
 KORNA_VIDA = 3.4            # M3 geçiş (kornada M3 insert)
 
 # Pi 5 (85 x 56, delikler 58 x 49, kenardan 3.5) DİK durur: uzun kenar yatay (x), kart düzlemi xz.
-# Kartın alt yüzü öne (-y) bakar, bileşenler + HAT arkaya (+y). SD ucu -x, USB/Ethernet ucu +x,
-# GPIO üst uzun kenarda (arkaya bakar), USB-C alt uzun kenarda (aşağı bakar -> açılı kablo).
+# Kartın alt yüzü öne (-y) bakar, bileşenler + HAT arkaya (+y). SD ucu -x, USB/Ethernet ucu +x.
+# Bu yönde GPIO ALT uzun kenarda (arkaya bakar), USB-C ÜST uzun kenarda (yukarı bakar, düz kablo).
 PI_W, PI_H = 85.0, 56.0
-PI_Z0 = 16.0                        # kartın alt kenarı (altında açılı USB-C fişi için boşluk)  ÖLÇ
+PI_Z0 = 16.0                        # kartın alt kenarı (alt plaka basıldı, değişmez)
 PI_Z1 = PI_Z0 + PI_H                # 72
 PI_YB = -9.0                        # kartın alt yüzü (ön); HAT köşesi duvara sığsın
 PI_YIGIN = 38.0                     # ÖLÇ: Pi + Active Cooler + M.2 HAT+ (+SSD), kart dahil
@@ -170,12 +170,12 @@ def govde(x, y, z):
     kes = Un(
         # USB + Ethernet (sağ, +x): portların ucu gövde yüzeyinde, açıkta
         box(x, y, z, 38, 70, PI_YB + 0.5, PI_YB + 20, PI_Z0 + 1, PI_Z1 - 1),
-        # USB-C (alt kenar, aşağı bakar): açılı fiş + kablo sola-arkaya çıkar
-        box(x, y, z, -70, PI_USBC_X + 7, PI_YB - 3, PI_YB + 10, PLAKA_T + 1, PI_Z0 - 1),
+        # USB-C (üst kenar, yukarı bakar): düz kablo yukarı çıkıp sol duvardaki delikten çıkar
+        cyl(x, y, z, "x", (PI_YB + 5, 92), 6.0, -70, -40),
         # microSD (sol, -x ucu, kartın ön yüzünde)                   ÖLÇ: yuvanın z konumu
         box(x, y, z, -70, PI_DX - 40, PI_YB - 4, PI_YB + 4, PI_Z0 + 22, PI_Z0 + 34),
-        # GPIO penceresi (arka, +y): başlığın karşısı, HAT üstündeki pinlere bakar
-        box(x, y, z, PI_DX - 38, PI_DX + 18, 30, 70, PI_Z1 - 16, PI_Z1 + 8),
+        # GPIO penceresi (arka, +y): başlık kartın ALT kenarında, karşısında
+        box(x, y, z, PI_DX - 38, PI_DX + 18, 30, 70, PLAKA_T + 8, PI_Z0 + 20),
         # 12 V DC jak
         dc_cyl(5.5, 30, 80),
         # yan havalandırma (±x), pan servo hizası
@@ -319,7 +319,7 @@ def kafa(x, y, z):
 
 
 BURC_L = GOBEK_L - 0.3                 # flanş iç yüzünden kafa burnuna (16.3)
-BURC_D = 7.95                        # ÖLÇ: 608 deliğine sıkı geçmeli (8.0); gevşekse 7.95 yap
+BURC_D = 8.05                        # ÖLÇ: 608 deliğine sıkı geçmeli (8.0); gevşekse 7.95 yap
 def mil_burcu(x, y, z):   # kendi koordinatı: flanş tablada, mil +z
     p = U(cyl(x, y, z, "z", (0, 0), 6.0, 0, 2.0), cyl(x, y, z, "z", (0, 0), BURC_D / 2, 2.0 - 0.01, 2.0 + BURC_L))
     p = D(p, cyl(x, y, z, "z", (0, 0), 1.7, -1, 20))
