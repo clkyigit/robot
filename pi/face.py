@@ -121,7 +121,13 @@ class GC9A01:
         buf = rgb565.astype(">u2").tobytes()
         self.command(0x2A, [0, 0, 0, 239])
         self.command(0x2B, [0, 0, 0, 239])
-        self.command(0x2C, buf)
+        self.write_ram(buf)
+
+    def write_ram(self, buf: bytes, chunk: int = 4096) -> None:
+        """Görüntüyü parça parça yazar. spidev her 4 KB'de CS'yi bırakıyor; bazı ekranlar o zaman
+        yazmayı keser ve görüntü sadece üstte kalır. İlk parça 0x2C, kalanlar 0x3C (yazmaya devam)."""
+        for i in range(0, len(buf), chunk):
+            self.command(0x2C if i == 0 else 0x3C, buf[i:i + chunk])
 
     def close(self) -> None:
         try:
