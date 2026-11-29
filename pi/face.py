@@ -67,6 +67,10 @@ class GC9A01:
         self.spi.open(0, 0)
         self.spi.max_speed_hz = SPI_HZ
         self.spi.mode = 0
+        self.init()
+
+    def init(self) -> None:
+        """Ekranı sıfırlayıp baştan kurar (gevşek kabloda bozulan ekranı toparlamak için periyodik de çağrılır)."""
         self.reset()
         for cmd, data in INIT:
             self.command(cmd, data)
@@ -241,13 +245,18 @@ def run(demo: bool = False) -> None:
     period = 1.0 / FPS
     exprs = face_draw.EXPRESSIONS
     start = time.time()
-    print(f"Yüz servisi başladı ({SPI_HZ // 1_000_000} MHz, {FPS:g} fps)", flush=True)
+    reinit = float(os.environ.get("FACE_REINIT", "10"))   # sn; 0 = kapalı
+    next_init = time.time() + reinit
+    print(f"Yüz servisi başladı ({SPI_HZ // 1_000_000} MHz, {FPS:g} fps, yeniden kurma {reinit:g} sn)", flush=True)
     try:
         while True:
             t0 = time.time()
             if demo:
                 e = exprs[int((t0 - start) // 3) % len(exprs)]
                 STATE.write_text(json.dumps({"expr": e, "t": t0, "hold": 5}))
+            if reinit and t0 >= next_init:
+                lcd.init()
+                next_init = t0 + reinit
             lcd.show(anim.frame(t0))
             time.sleep(max(0.0, period - (time.time() - t0)))
     finally:

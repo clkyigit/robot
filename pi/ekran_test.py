@@ -48,6 +48,13 @@ def dene(adim, dc, rst, hz, mode):
         print("   HATA:", e, flush=True)
 
 
+import sys
+if "--surekli" in sys.argv:          # kablo oynatma testi: 8 MHz, her turda baştan kurar
+    tur = 0
+    while True:
+        tur += 1
+        dene(f"tur {tur}", 25, 27, 8_000_000, 0)
+
 adim = 0
 for dc, rst in ((25, 27), (27, 25)):          # DC ve RST kabloları yer değiştirmiş olabilir
     for hz, mode in ((1_000_000, 0), (1_000_000, 3), (8_000_000, 0)):
