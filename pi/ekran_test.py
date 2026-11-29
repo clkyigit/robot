@@ -10,6 +10,7 @@ import face
 subprocess.run(["sudo", "systemctl", "stop", "robot-face"], check=False)
 time.sleep(1)
 
+YUZ = False
 RENK = {"KIRMIZI": 0xF800, "YEŞİL": 0x07E0, "MAVİ": 0x001F, "BEYAZ": 0xFFFF}
 
 
@@ -37,6 +38,15 @@ def dene(adim, dc, rst, hz, mode):
         d.command(0x11)
         time.sleep(0.15)
         d.command(0x29)
+        if YUZ:
+            print("   ekranda YÜZ olmalı (10 sn)", flush=True)
+            anim = face.Animator()
+            t_end = time.time() + 10
+            while time.time() < t_end:
+                d.show(anim.frame(time.time()))
+                time.sleep(0.06)
+            d.close()
+            return
         for ad, c in RENK.items():
             print(f"   ekran şimdi {ad} olmalı", flush=True)
             d.write_ram(bytes([c >> 8, c & 0xFF]) * (240 * 240))
@@ -47,7 +57,8 @@ def dene(adim, dc, rst, hz, mode):
 
 
 import sys
-if "--surekli" in sys.argv:          # kablo oynatma testi: 8 MHz, her turda baştan kurar
+YUZ = "--yuz" in sys.argv
+if "--surekli" in sys.argv or YUZ:          # kablo oynatma testi: 8 MHz, her turda baştan kurar
     tur = 0
     while True:
         tur += 1
