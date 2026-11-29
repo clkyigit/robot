@@ -22,7 +22,6 @@ PLA veya PETG, 0.2 mm, 3 duvar, %20 dolgu.
 - 2 × ST3215 (pan + tilt), 1 × Bus Servo Adapter (A), Pi 5 + Active Cooler + M.2 HAT+
 - Camera Module 3 (uzun FFC ≥ 300 mm, Pi 5 için 22→15 pin), GC9A01 1.28" yuvarlak ekran
 - 2 × 608ZZ + baskı **mil_burcu** (8 mm mil) + 1 × M3×20–25 vida (kafanın sol mili; M8 gerekmez)
-- **90° açılı USB-C kablo/adaptör** (Pi dik durunca USB-C aşağı bakar; fiş için 12 mm yer var — ÖLÇ)
 - 12 V panel DC jak (Ø11 delik, ≤3 mm panel) — ÖLÇ
 - M3 heat-set insert × 14 (gövde 4+3, kapak 2, kafa_on 4, kafa_arka 1); M3 vida: 4×8 (alt plaka), 3×8 (kapak), 2×10 (kelepçe), 4×16 (kafa)
 - M2.5 × 10–12 × 4 (Pi, önden HAT direklerine)
@@ -30,10 +29,10 @@ PLA veya PETG, 0.2 mm, 3 duvar, %20 dolgu.
 - Korna: metal korna yok → baskı korna × 2 (25T mile Ø5.7 sıkı geçme, ilk takışta mile bastırarak diş açılır) + 8 × M3 insert + 8 × M3×8 + 2 × M3×6 merkez vidası
 
 ## Yerleşim
-- Pi 5 **dik**: uzun kenar yatay, kartın alt yüzü öne, HAT arkaya. GPIO üstte, arkaya bakar.
-- Arka (+y): GPIO penceresi (başlığın karşısı)
+- Pi 5 **dik**: uzun kenar yatay, kartın alt yüzü öne, HAT arkaya. USB/Ethernet sağda → GPIO ALTTA, USB-C ÜSTTE (yukarı bakar, düz kablo).
+- Arka (+y), altta: GPIO penceresi (başlığın karşısı)
 - Sağ (+x): USB + Ethernet — portların ucu gövde yüzeyine kadar gelir, açıkta
-- Sol-arka, altta: USB-C kablo çıkışı. Sol (-x): microSD yarığı (cımbız)
+- Sol duvar, üstte: USB-C kablo deliği (Ø12). Sol (-x): microSD yarığı (cımbız)
 - Sol-ön: 12 V DC jak. Önde dik duran servo kartı (cırt/zip ile)
 - Pan servo Pi'nin üstünde, kapağa asılı. Kapakta kablo yarığı (kamera FFC + ekran + tilt servo)
 

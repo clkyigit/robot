@@ -74,15 +74,19 @@ DUZ_X = 38.0                        # yan düzlükler
 YUZ_Y = -38.0                       # yüz düzlüğü (Ø74)
 BOLME_Y = -16.0                     # ön/arka kabuk ayrımı
 EKSEN_Z = BOYUN_Z0 + BOYUN_T + K_R + 5.0      # 154
-EKRAN_Z, EKRAN_PENCERE, EKRAN_KART, EKRAN_KALINLIK = -10.0, 33.0, 40.0, 4.0   # ÖLÇ
-KAM_Z = 25.0                        # lens merkezi
+EKRAN_Z, EKRAN_PENCERE, EKRAN_KART, EKRAN_KALINLIK = -10.0, 33.0, 37.9, 4.0   # ölçüldü: kart Ø37.7-37.9
+EKRAN_VIDA = [(-9.15, -22.5), (9.15, -22.5)]   # ölçüldü: 18.3 mm aralık, merkezden 22.5 mm aşağı (dil aşağı)
+EKRAN_ON = 2.6                      # ÖLÇ: kartın önündeki cam+LCD kalınlığı (vida ayağı boyu)
+KAM_Z = 23.0                        # lens merkezi
 KAM_KART = (25.0, 24.0)             # en x boy
-KAM_LENS_UST = 9.5                  # ÖLÇ: lens merkezi -> kartın üst kenarı
-KAM_DELIK = [(-10.5, 7.5), (10.5, 7.5), (-10.5, -5.0), (10.5, -5.0)]   # ÖLÇ: lense göre (x, z)
+KAM_LENS_UST = 12.0                 # ölçüldü: lens kartın ortasında (soket kenarından 12 mm), soket AŞAĞIDA
+KAM_DELIK = [(-10.5, 10.0), (10.5, 10.0), (-10.5, -2.5), (10.5, -2.5)]   # lense göre (x, z), soket aşağıda
 KAM_KART_Y = -31.0                  # kartın ön yüzü
-KAM_LENS_D = 12.0                   # ÖLÇ
+KAM_LENS_KARE = 12.4                # ölçüldü: lens bloğu 10.9 x 11.3 kare
 # Tilt servo kafada: mil +x, korna dış yüzü x = KOL_IC, gövde yukarı uzanır
 SV_T_YUZ = KOL_IC - SV_CIKINTI      # 33.5
+KABLO_X = -25.0                     # kafadan inen kablo demeti (x)
+KABLO_R = 24.0                      # boyun tablasındaki delik / kapaktaki yay yarığın yarıçapı
 R608 = (8.0, 22.0, 7.0)             # 608ZZ: iç, dış, kalınlık
 RUL_SAYI = 2
 GOBEK_L = R608[2] * RUL_SAYI + 2.0   # sol kol göbeği: 2 rulman + 2 mm omuz
@@ -218,6 +222,15 @@ def pan_servo_kutu():   # servo gövdesi (tasarım koordinatı)
 
 
 KELEPCE_X = 11.6
+def yay_yarik(x, y, z):
+    """Boyundaki kablo deliği pan ile döner; kapakta onu izleyen yay yarık (servo kafesi ve kelepçe kuleleri hariç)."""
+    x0, x1, y0, y1, z0, z1 = pan_servo_kutu()
+    halka = D(cyl(x, y, z, "z", (0, 0), KABLO_R + 5, G_UST - 1, K_UST + 1), cyl(x, y, z, "z", (0, 0), KABLO_R - 5, G_UST - 2, K_UST + 2))
+    kafes = box(x, y, z, x0 - B - DUVAR - 1.5, x1 + B + DUVAR + 1.5, y0 - B - DUVAR - 1.5, y1 + B + DUVAR + 1.5, -100, 300)
+    kule = Un(*[cyl(x, y, z, "z", (KELEPCE_X, s * 18.5), 3.8 + 1.5, -100, 300) for s in (-1, 1)])
+    return D(D(halka, kafes), kule)
+
+
 def kapak(x, y, z):
     k = cyl(x, y, z, "z", (0, 0), G_R, G_UST, K_UST)
     x0, x1, y0, y1, z0, z1 = pan_servo_kutu()
@@ -229,7 +242,7 @@ def kapak(x, y, z):
                            cyl(x, y, z, "z", (KELEPCE_X, s * 18.5), 2.0, z0 - 1, z0 + 6)))
     k = Un(k, kafes)
     kes = [cyl(x, y, z, "z", (0, 0), 11.5, G_UST - 1, K_UST + 1),                       # korna + mil
-           box(x, y, z, -28.5, -21.5, -13, 13, G_UST - 1, K_UST + 1)]                    # kablo yarığı (kamera FFC + kablolar)
+           yay_yarik(x, y, z)]                                                            # kablo yay yarığı (pan dönerken)
     for a in KAPAK_KULE_ACI:
         cx, cy = KULE_R * math.cos(math.radians(a)), KULE_R * math.sin(math.radians(a))
         kes += [cyl(x, y, z, "z", (cx, cy), 1.7, G_UST - 1, K_UST + 1), cyl(x, y, z, "z", (cx, cy), 1.7, K_UST - 1.7, K_UST + 0.01, 3.4)]
@@ -254,7 +267,8 @@ def boyun(x, y, z):
               , (z - z1) + (KOL_IC - ax) - 10), -ax + 0)
     gobek = cyl(x, y, z, "x", (0, EKSEN_Z), 16.0, -KOL_IC - GOBEK_L, -KOL_IC)       # sol: 2 x 608 göbeği
     p = Un(tabla, kol, gus, gobek)
-    kes = [cyl(x, y, z, "z", (0, 0), 4.0, z0 - 1, z1 + 1)]                                # korna merkez vidası
+    kes = [cyl(x, y, z, "z", (0, 0), 4.0, z0 - 1, z1 + 1),                                # korna merkez vidası
+           box(x, y, z, -KABLO_R - 5, -KABLO_R + 5, -9, 9, z0 - 1, z1 + 1)]                # kablo deliği
     for i in range(4):
         a = math.radians(45 + 90 * i)
         cx, cy = KORNA_DELIK_C / 2 * math.cos(a), KORNA_DELIK_C / 2 * math.sin(a)
@@ -294,6 +308,8 @@ def kafa(x, y, z):
     # ekran yatağı (ön duvarın arkası)
     ekran = D(cyl(x, y, z, "y", (0, EKRAN_Z), EKRAN_KART / 2 + 2.4, YUZ_Y + DUVAR - 0.01, YUZ_Y + DUVAR + EKRAN_KALINLIK),
               cyl(x, y, z, "y", (0, EKRAN_Z), EKRAN_KART / 2 + B, YUZ_Y, YUZ_Y + DUVAR + EKRAN_KALINLIK + 1))
+    ekran = D(ekran, box(x, y, z, -13, 13, YUZ_Y, YUZ_Y + 20, EKRAN_Z - 32, EKRAN_Z - 14))   # kartın dili (pinler) aşağı
+    ekran = U(ekran, Un(*[cyl(x, y, z, "y", (dx, EKRAN_Z + dz), 2.6, YUZ_Y + 1, YUZ_Y + DUVAR + EKRAN_ON) for dx, dz in EKRAN_VIDA]))
     ekran = I(ekran, ic_bolge + 0.01)
     # kamera ayakları (M2, kendinden kılavuzlu)
     kam = Un(*[cyl(x, y, z, "y", (dx, KAM_Z + dz), 2.4, YUZ_Y + 1, KAM_KART_Y) for dx, dz in KAM_DELIK])
@@ -301,15 +317,16 @@ def kafa(x, y, z):
     kule = Un(*[cyl(x, y, z, "y", (px, pz), 4.0, BOLME_Y - 8, BOLME_Y + 10) for px, pz in KAFA_VIDA])
     k = Un(k, cep, mil, I(ekran, sphere(x, y, z, (0, 0, 0), K_R)), kam, kule)
     kes = [cyl(x, y, z, "y", (0, EKRAN_Z), EKRAN_PENCERE / 2, YUZ_Y - 5, YUZ_Y + DUVAR + 0.01),   # ekran penceresi
-           cyl(x, y, z, "y", (0, KAM_Z), KAM_LENS_D / 2, YUZ_Y - 5, KAM_KART_Y),                 # kamera lensi
+           box(x, y, z, -KAM_LENS_KARE / 2, KAM_LENS_KARE / 2, YUZ_Y - 5, KAM_KART_Y, KAM_Z - KAM_LENS_KARE / 2, KAM_Z + KAM_LENS_KARE / 2),  # kamera lens bloğu
            cyl(x, y, z, "x", (0, 0), 11.5, SV_T_YUZ - 0.5, DUZ_X + 1),                          # sağ: korna deliği
            cyl(x, y, z, "x", (0, 0), 2.0, -KOL_IC - 3, -KOL_IC + 0.3 + 9)]                        # sol: M3 insert (9 derin)
+    for dx, dz in EKRAN_VIDA:  # M2 kendinden kılavuzlu, arkadan (yüze çıkmaz)
+        kes.append(cyl(x, y, z, "y", (dx, EKRAN_Z + dz), 0.9, YUZ_Y + 0.8, YUZ_Y + DUVAR + EKRAN_ON + 0.1))
     for dx, dz in KAM_DELIK:   # M2 vida yüzden, somun kartın arkasında
         kes += [cyl(x, y, z, "y", (dx, KAM_Z + dz), 1.15, YUZ_Y - 1, KAM_KART_Y + 1),
                 cyl(x, y, z, "y", (dx, KAM_Z + dz), 2.1, YUZ_Y - 1, YUZ_Y + 1.2)]
-    # kablo çıkışı (arka-alt): kamera FFC + ekran + servo kabloları
-    dy, dz = math.cos(math.radians(55)), -math.sin(math.radians(55))
-    kes.append(I(I(np.abs(x) - 10, np.abs(y * dz - z * dy) - 4.5), (K_IC - 6) - (y * dy + z * dz)))
+    # kablo çıkışı: altta, sol milin hizasında -> dümdüz boyun tablasındaki deliğe (kamera FFC + ekran + servo)
+    kes.append(box(x, y, z, KABLO_X - 5, KABLO_X + 5, -9, 9, -70, -36))
     # birleştirme vidaları: M3x16, arkadan; önde insert
     for px, pz in KAFA_VIDA:
         kes += [cyl(x, y, z, "y", (px, pz), 2.0, BOLME_Y - 7, BOLME_Y),            # ön: insert Ø4
