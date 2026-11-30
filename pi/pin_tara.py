@@ -17,10 +17,20 @@ def oku(g: int) -> str:
     return "YÜKSEK" if re.search(r"\|\s*hi", out) else "alçak"
 
 
-for g in FIZ:
-    subprocess.run(["pinctrl", "set", str(g), "pd"], capture_output=True)
-print(f"{'pin':>4} {'GPIO':>5}  seviye   ekran için olması gereken")
+def tur(cek: str) -> dict:
+    for g in FIZ:      # giriş yap + zayıf çekme (SPI/çıkış ayarlarını da bozar: bitince reboot)
+        subprocess.run(["pinctrl", "set", str(g), "ip", cek], capture_output=True)
+    import time
+    time.sleep(0.2)
+    return {g: oku(g) for g in FIZ}
+
+
+asagi = tur("pd")      # bağlantısız pin: alçak. Ekranda yukarı çekme direnci varsa: YÜKSEK
+yukari = tur("pu")     # bağlantısız pin: YÜKSEK. Ekranda aşağı çekme direnci varsa: alçak
+print(f"{'pin':>4} {'GPIO':>5}  aşağı-çek  yukarı-çek  yorum            olması gereken")
 for g, p in sorted(FIZ.items(), key=lambda kv: kv[1]):
-    s = oku(g)
-    print(f"{p:>4} {g:>5}  {s:7}  {BEKLENEN.get(p, '')}")
-print("\nNot: 2 ve 3 numaralı GPIO'lar (pin 3, 5) kartta kendi çekme direnci olduğu için hep YÜKSEK görünür.")
+    a, y = asagi[g], yukari[g]
+    yorum = "BAĞLI (yukarı çekili)" if a == "YÜKSEK" and y == "YÜKSEK" else \
+            "BAĞLI (aşağı çekili)" if a == "alçak" and y == "alçak" else ""
+    print(f"{p:>4} {g:>5}  {a:9}  {y:10}  {yorum:22} {BEKLENEN.get(p, '')}")
+print("\nBitince: sudo reboot  (pinler eski ayarına dönsün)")
