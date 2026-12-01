@@ -328,7 +328,7 @@ def kafa(x, y, z):
     kes = [cyl(x, y, z, "y", (0, EKRAN_Z), EKRAN_PENCERE / 2, YUZ_Y - 5, YUZ_Y + DUVAR + 0.01),   # ekran penceresi
            box(x, y, z, -KAM_LENS_KARE / 2, KAM_LENS_KARE / 2, YUZ_Y - 5, KAM_KART_Y, KAM_Z - KAM_LENS_KARE / 2, KAM_Z + KAM_LENS_KARE / 2),  # kamera lens bloğu
            cyl(x, y, z, "x", (0, 0), 11.5, SV_T_YUZ - 0.5, DUZ_X + 1),                          # sağ: korna deliği
-           cyl(x, y, z, "x", (0, 0), M3_PILOT, -KOL_IC - 3, -KOL_IC + 0.3 + 11)]                  # sol: M3 vida doğrudan (11 derin)
+           cyl(x, y, z, "x", (0, 0), UC_R + 0.25, -KOL_IC - 3, -DUZ_X + DUVAR + 9.5)]             # sol: burç ucu geçer (vida yok)
     for dx, dz in EKRAN_VIDA:  # M2 kendinden kılavuzlu, arkadan (yüze çıkmaz)
         kes.append(cyl(x, y, z, "y", (dx, EKRAN_Z + dz), 0.9, YUZ_Y + 0.8, YUZ_Y + DUVAR + EKRAN_ON + 0.1))
     for dx, dz in KAM_DELIK:   # M2 vida yüzden, somun kartın arkasında
@@ -348,10 +348,26 @@ def kafa(x, y, z):
 
 BURC_L = GOBEK_L - 0.3                 # flanş iç yüzünden kafa burnuna (16.3)
 BURC_D = 8.05                        # denendi: 608 içine tam oturuyor (7.85 ve 7.95 gevşekti)
-def mil_burcu(x, y, z):   # kendi koordinatı: flanş tablada, mil +z
-    p = U(cyl(x, y, z, "z", (0, 0), 6.0, 0, 2.0), cyl(x, y, z, "z", (0, 0), BURC_D / 2, 2.0 - 0.01, 2.0 + BURC_L))
-    p = D(p, cyl(x, y, z, "z", (0, 0), 1.7, -1, 20))
-    return D(p, cyl(x, y, z, "z", (0, 0), 2.9, -1, 1.2, 1.7))    # M3 başı için havşa
+UC_R = 3.0                           # burcun kafaya giren ucu (Ø6)
+KAFA_DELIK_L = (-DUZ_X + DUVAR + 9) - (-KOL_IC + 0.3)   # kafa burnu + iç göbek boyu (12.6)
+KANAL_W, KANAL_R = 2.0, 2.2          # uçtaki segman kanalı
+
+
+def mil_burcu(x, y, z):   # kendi koordinatı: flanş tablada, mil +z. Vida YOK: ucu segmanla kafaya kilitlenir
+    z_mil = 2.0 + BURC_L                     # rulman bölümünün sonu = kafa burnu yüzü
+    z_kanal = z_mil + KAFA_DELIK_L + 0.2     # kafanın iç göbek yüzü (+0.2 boşluk)
+    p = Un(cyl(x, y, z, "z", (0, 0), 6.0, 0, 2.0),
+           cyl(x, y, z, "z", (0, 0), BURC_D / 2, 2.0 - 0.01, z_mil),
+           cyl(x, y, z, "z", (0, 0), UC_R, z_mil - 0.01, z_kanal + KANAL_W + 1.5))
+    return D(p, D(cyl(x, y, z, "z", (0, 0), 5, z_kanal, z_kanal + KANAL_W), cyl(x, y, z, "z", (0, 0), KANAL_R, 0, 100)))
+
+
+def segman(x, y, z):      # E-klips: düz basılır, kafanın içinde kanala yandan itilir
+    p = cyl(x, y, z, "z", (0, 0), 6.5, 0, KANAL_W - 0.2)
+    p = D(p, cyl(x, y, z, "z", (0, 0), KANAL_R + 0.15, -1, 5))
+    p = D(p, box(x, y, z, -2.0, 2.0, -10, 0, -1, 5))          # ağız: Ø4.4 kanala 4.0'lık ağızdan zorla geçer
+    p = U(p, box(x, y, z, -1.5, 1.5, 6, 11, 0, KANAL_W - 0.2))  # tutma dili
+    return p
 
 
 def korna(x, y, z):   # 2 adet bas. Kendi koordinatı: servo tarafı z=0, dış yüz z=KORNA_T
@@ -425,7 +441,8 @@ PARTS = {
     "kelepce":   (kelepce, ((-6, 6), (-24, 24), (-0.5, 4)), lambda v: v),
     "boyun":     (boyun, ((-KOL_IC - GOBEK_L - 1, KOL_IC + KOL_T + 1), (-33, 33), (BOYUN_Z0 - 0.5, EKSEN_Z + KOL_W / 2 + 0.5)),
                   lambda v: v - np.array([0, 0, BOYUN_Z0])),
-    "mil_burcu": (mil_burcu, ((-7, 7), (-7, 7), (-0.5, 19)), lambda v: v),
+    "mil_burcu": (mil_burcu, ((-7, 7), (-7, 7), (-0.5, 40)), lambda v: v),
+    "segman":    (segman, ((-7, 7), (-11, 12), (-0.5, 2.5)), lambda v: v),
     "korna":     (lambda x, y, z: korna(x, y, z), ((-11, 11), (-11, 11), (-0.5, KORNA_T + 0.5)), lambda v: v),
     "kafa_on":   (kafa_on, ((-K_R - 1, K_R + 1), (YUZ_Y - 0.5, BOLME_Y + 0.5), (-K_R - 1, K_R + 1)),
                   lambda v: to_bed(rot_x(v, 90))),   # yüz tablada

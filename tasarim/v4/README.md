@@ -21,11 +21,11 @@ PLA veya PETG, 0.2 mm, 3 duvar, %20 dolgu.
 ## Gerekenler
 - 2 × ST3215 (pan + tilt), 1 × Bus Servo Adapter (A), Pi 5 (+ soğutucu) + M.2 HAT+ (PCIe şerit kablosuyla)
 - Camera Module 3 (Pi 5 için 22→15 pin kablo), GC9A01 1.28" yuvarlak ekran
-- 2 × 608ZZ + baskı mil_burcu + 1 × M3×25 (kafanın sol mili)
+- 2 × 608ZZ + baskı mil_burcu + baskı segman (kafanın sol mili; rulmandan vida geçmez)
 - 12 V panel DC jak (Ø11 delik) — ÖLÇ
 - **M3 vidalar doğrudan plastiğe (insert YOK, delikler Ø2.8):**
   4 × M3×8 havşa (alt plaka), 3 × M3×8 (kapak), 2 × M3×10 (kelepçe), 4 × M3×16 (kafa kabukları),
-  8 × M3×8 (korna → boyun), 2 × M3×6 (korna merkez), 1 × M3×25 (kafa mili)
+  8 × M3×8 (korna → boyun), 2 × M3×6 (korna merkez)
 - M2.5 × 12 + somun × 4 (Pi: alttan, üstte somun)
 - M2 × 10 + somun × 4 (kamera), M2 × 6 kendinden kılavuzlu × 2 (ekran)
 
@@ -42,7 +42,7 @@ PLA veya PETG, 0.2 mm, 3 duvar, %20 dolgu.
 3. Pan servoyu kapak kafesine sok, kelepçeyle tuttur. Kapağı gövdeye 3 × M3.
 4. Kornaları servolara bastır, merkez vidası. Boyunu pan kornasına 4 × M3. 608'leri sol göbeğe bastır.
 5. Tilt servo kafa_arka'ya; ekran ve kamera kafa_on'a. Kabukları 4 × M3×16 ile birleştir.
-6. Kafayı çatala: sağda korna (4 × M3), solda mil_burcu + M3×25.
+6. Kafa_arka'yı çatala: sağda korna (4 × M3). Solda mil_burcu'yu dışarıdan rulmanlardan geçirip kafaya it; kafanın içinden segmanı burcun ucundaki kanala yandan geçir. Sonra kafa_on'u kapat.
 
 ## ÖLÇ (doğrula)
 Servo mil konumu (uçtan 11 mm), mil çıkıntısı (korna yuvası 3.5 mm derin), ekran kartı çapı (Ø40) ve penceresi (Ø33),

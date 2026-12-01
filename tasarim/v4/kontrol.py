@@ -52,7 +52,6 @@ dummies = {
     "2x 608ZZ":      lambda x, y, z: cyl(x, y, z - EKSEN_Z, "x", (0, 0), R608[1] / 2, -KOL_IC - GOBEK_L, -KOL_IC - 2),
     "ekran soketi":  lambda x, y, z: box(x, y, z - EKSEN_Z, -11, 11, YUZ_Y + DUVAR + EKRAN_ON + 1.6, -8, EKRAN_Z - 34, EKRAN_Z - 16),
     "kablo demeti":  lambda x, y, z: box(x, y, z, KABLO_X - 4, KABLO_X + 4, -7, 7, BOYUN_Z0 + BOYUN_T + 1, EKSEN_Z - 40),
-    "M3 vida":       lambda x, y, z: cyl(x, y, z - EKSEN_Z, "x", (0, 0), 1.5, -KOL_IC - GOBEK_L - 2, -KOL_IC - GOBEK_L - 2 + 25),
 }
 g_govde = grid(-60, 60, -60, 60, -1, K_UST + 3)
 g_kafa = grid(-62, 56, -56, 56, EKSEN_Z - 56, EKSEN_Z + 56)
@@ -60,7 +59,7 @@ parts_lo = {"govde": govde, "alt_plaka": alt_plaka, "kapak": kapak, "boyun": boy
 print("Bileşen -> parça çakışmaları (mm³):")
 bad = 0
 for dn, dfn in dummies.items():
-    g = g_kafa if dn.startswith(("tilt", "ekran", "kamera", "2x", "M3", "kablo")) else g_govde
+    g = g_kafa if dn.startswith(("tilt", "ekran", "kamera", "2x", "kablo")) else g_govde
     parts = {"kafa": lambda x, y, z: kafa_m(x, y, z), "boyun": boyun} if g is g_kafa else parts_lo
     for pn, pfn in parts.items():
         v = overlap(pfn, dfn, g)
