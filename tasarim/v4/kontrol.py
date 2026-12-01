@@ -85,3 +85,11 @@ def burc_m(x, y, z):
 g = grid(-62, -30, -10, 10, EKSEN_Z - 10, EKSEN_Z + 10)
 for pn, pf in (("kafa", lambda x, y, z: kafa_m(x, y, z)), ("boyun", boyun)):
     print(f"  burç ∩ {pn}: {overlap(pf, burc_m, g, shrink=0.05):.1f}")
+
+print("Geçme dudağı:")
+g = grid(-56, 56, -20, -10, EKSEN_Z - 56, EKSEN_Z + 56)
+ka = lambda x, y, z: kafa_arka(x, y, z - EKSEN_Z)
+du = lambda x, y, z: dudak(x, y, z - EKSEN_Z)
+print(f"  dudak ∩ kafa_arka: {overlap(ka, du, g, shrink=0):.1f}")
+x, y, z = g
+print(f"  dudak hacmi: {(np.broadcast_to(du(x, y, z), np.broadcast_shapes(x.shape, y.shape, z.shape)) < 0).sum() * R**3:.0f} mm³")

@@ -11,7 +11,7 @@ Boy ≈ 235 mm, gövde Ø118 × 118, kafa Ø106.
 | kapak | pan servo kafesi | üst yüz tablada | yok |
 | kelepce | pan servoyu alttan tutar | düz | yok |
 | boyun | pan kornasına oturan çatal, solda 2 × 608ZZ göbeği | tabla aşağıda | yok |
-| kafa_on | yüz: ekran + kamera | yüz tablada | yok/az |
+| kafa_on | yüz: ekran + kamera; kenarında arka kabuğa giren geçme dudağı | yüz tablada | yok/az |
 | kafa_arka | tilt servo yuvası | ayrım yüzü tablada | ağaç (iç) |
 | korna (2 adet) | servo miline sıkı geçen baskı korna, ortada M3 vida, 4 × M3 insert | düz | yok |
 | mil_burcu | 608'lerin içinden geçen 8 mm mil (M3 vida ortasından) | flanş tablada | yok |

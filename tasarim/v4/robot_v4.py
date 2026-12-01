@@ -381,7 +381,22 @@ def korna(x, y, z):   # 2 adet bas. Kendi koordinatı: servo tarafı z=0, dış 
     return D(p, Un(*kes))
 
 
-def kafa_on(x, y, z):   return I(kafa(x, y, z), y - BOLME_Y)
+DUDAK_H, DUDAK_T, DUDAK_B = 3.0, 1.6, 0.25   # geçme dudağı: boy, kalınlık, boşluk
+
+
+def dudak(x, y, z):
+    """Ön kabuğun kenarından arka kabuğun içine giren halka: kabuklar vidalanmadan önce birbirine oturur."""
+    ic = I(I(sphere(x, y, z, (0, 0, 0), K_IC), np.abs(x) - (DUZ_X - DUVAR)), (YUZ_Y + DUVAR) - y)
+    ring = D(ic + DUDAK_B, ic + DUDAK_B + DUDAK_T)
+    ring = I(ring, box(x, y, z, -100, 100, BOLME_Y - 0.01, BOLME_Y + DUDAK_H, -100, 100))
+    x0, x1, y0, y1, z0, z1 = tilt_servo_kutu()          # arka kabuktaki servo cebi duvarlarına değmesin
+    ring = D(ring, box(x, y, z, x0 - B - DUVAR - 0.6, 100, -100, 100, z0 - B - DUVAR - 0.6, z1 + B + DUVAR + 0.6))
+    ring = D(ring, box(x, y, z, KABLO_X - 6, KABLO_X + 6, -100, 100, -100, -34))      # kablo çıkışı
+    ring = D(ring, Un(*[cyl(x, y, z, "y", (px, pz), 4.8, -100, 100) for px, pz in KAFA_VIDA]))   # vida kuleleri
+    return ring
+
+
+def kafa_on(x, y, z):   return U(I(kafa(x, y, z), y - BOLME_Y), dudak(x, y, z))
 def kafa_arka(x, y, z): return I(kafa(x, y, z), BOLME_Y - y)
 
 
@@ -444,7 +459,7 @@ PARTS = {
     "mil_burcu": (mil_burcu, ((-7, 7), (-7, 7), (-0.5, 40)), lambda v: v),
     "segman":    (segman, ((-7, 7), (-11, 12), (-0.5, 2.5)), lambda v: v),
     "korna":     (lambda x, y, z: korna(x, y, z), ((-11, 11), (-11, 11), (-0.5, KORNA_T + 0.5)), lambda v: v),
-    "kafa_on":   (kafa_on, ((-K_R - 1, K_R + 1), (YUZ_Y - 0.5, BOLME_Y + 0.5), (-K_R - 1, K_R + 1)),
+    "kafa_on":   (kafa_on, ((-K_R - 1, K_R + 1), (YUZ_Y - 0.5, BOLME_Y + DUDAK_H + 0.5), (-K_R - 1, K_R + 1)),
                   lambda v: to_bed(rot_x(v, 90))),   # yüz tablada
     "kafa_arka": (kafa_arka, ((-K_R - 1, K_R + 1), (BOLME_Y - 0.5, K_R + 1), (-K_R - 1, K_R + 1)),
                   lambda v: to_bed(rot_x(v, 90))),
