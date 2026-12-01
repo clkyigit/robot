@@ -30,14 +30,18 @@ def dc(x, y, z):
     rad = x * ca + y * sa; lat = np.sqrt((x * sa - y * ca) ** 2 + (z - DC_Z) ** 2)
     return np.maximum(lat - 6, np.maximum((G_IC - 18) - rad, rad - (G_IC - 4.6)))
 dummies = {
-    "Pi kartı":      lambda x, y, z: box(x, y, z, PI_DX - 42.5, PI_DX + 42.5, PI_YB, PI_YB + 1.6, PI_Z0, PI_Z1),
-    "Pi bileşenleri": lambda x, y, z: box(x, y, z, PI_DX - 42.5, PI_DX + 42.5, PI_YB, PI_YB + 18, PI_Z0, PI_Z1),
-    "HAT yığını":    lambda x, y, z: box(x, y, z, PI_DX - 42.5, PI_DX + 22.5, PI_YB, PI_YB + PI_YIGIN, PI_Z0, PI_Z1),
-    "USB/Eth çıkıntı": lambda x, y, z: box(x, y, z, PI_DX + 42.5, PI_DX + 45.5, PI_YB + 1.6, PI_YB + 17.6, PI_Z0 + 2, PI_Z1 - 2),
-    "USB-C fişi":    lambda x, y, z: box(x, y, z, PI_USBC_X - 6, PI_USBC_X + 6, PI_YB + 1.6, PI_YB + 9, PI_Z1, PI_Z1 + 22),
+    "Pi kartı":      lambda x, y, z: box(x, y, z, PI_X0, PI_X1, -PI_Y, PI_Y, PI_Z, PI_Z + 1.6),
+    "Pi alt bileşen": lambda x, y, z: np.maximum(box(x, y, z, PI_X0 + 2, PI_X1 - 2, -PI_Y + 2, PI_Y - 2, PI_Z - 1.5, PI_Z),
+                                                  -Un(*[cyl(x, y, z, "z", d, 3.6, 0, 20) for d in PI_DELIK])),
+    "Pi üst+soğutucu": lambda x, y, z: box(x, y, z, PI_X0 + 18, PI_X1 - 1, -PI_Y + 1, PI_Y - 1, PI_Z + 1.6, PI_Z + PI_YIGIN),
+    "USB/Ethernet":  lambda x, y, z: box(x, y, z, PI_X0 - 2.5, PI_X0 + 20, -PI_Y + 1, PI_Y - 1, PI_Z + 1.6, PI_Z + 1.6 + 13.5),
+    "USB-C fişi":    lambda x, y, z: box(x, y, z, PI_USBC_X - 5.5, PI_USBC_X + 5.5, PI_Y - 1, PI_Y + 22, PI_Z + 1.6, PI_Z + 1.6 + 6.5),
+    "HAT kartı":     lambda x, y, z: box(x, y, z, HAT_X, HAT_X + 1.6, -HAT_W / 2, HAT_W / 2, HAT_Z0, HAT_Z0 + HAT_H),
+    "HAT bileşen":   lambda x, y, z: box(x, y, z, HAT_X - HAT_BILESEN, HAT_X, -HAT_W / 2 + 3, HAT_W / 2 - 3, HAT_Z0 + 1, HAT_Z0 + HAT_H - 1),
+    "PCIe şerit":    lambda x, y, z: box(x, y, z, PI_X1 - 3, HAT_X - HAT_BILESEN, -9, 9, PI_Z + 1.6, PI_Z + 12),
     "pan servo":     lambda x, y, z: box(x, y, z, x0, x1, y0, y1, z0, z1),
     "pan korna":     lambda x, y, z: cyl(x, y, z, "z", (0, 0), KORNA_D / 2, z1, KORNA_UST),
-    "servo kartı":   lambda x, y, z: box(x, y, z, BUS_KART[0], BUS_KART[1], BUS_Y[1], BUS_Y[1] + 10, BUS_KART[2], BUS_KART[3]),
+    "servo kartı":   lambda x, y, z: box(x, y, z, BUS_KART[0], BUS_KART[1], BUS_Y[0] - 10, BUS_Y[0], BUS_KART[2], BUS_KART[3]),
     "DC jak":        dc,
     "tilt servo":    lambda x, y, z: box(x, y, z - EKSEN_Z, tx0, tx1, ty0, ty1, tz0, tz1),
     "tilt korna":    lambda x, y, z: cyl(x, y, z - EKSEN_Z, "x", (0, 0), KORNA_D / 2, tx1, KOL_IC),
@@ -50,7 +54,7 @@ dummies = {
     "kablo demeti":  lambda x, y, z: box(x, y, z, KABLO_X - 4, KABLO_X + 4, -7, 7, BOYUN_Z0 + BOYUN_T + 1, EKSEN_Z - 40),
     "M3 vida":       lambda x, y, z: cyl(x, y, z - EKSEN_Z, "x", (0, 0), 1.5, -KOL_IC - GOBEK_L - 2, -KOL_IC - GOBEK_L - 2 + 25),
 }
-g_govde = grid(-56, 56, -56, 56, -1, K_UST + 3)
+g_govde = grid(-60, 60, -60, 60, -1, K_UST + 3)
 g_kafa = grid(-62, 56, -56, 56, EKSEN_Z - 56, EKSEN_Z + 56)
 parts_lo = {"govde": govde, "alt_plaka": alt_plaka, "kapak": kapak, "boyun": boyun}
 print("Bileşen -> parça çakışmaları (mm³):")
@@ -66,13 +70,13 @@ for dn, dfn in dummies.items():
 print("  temiz" if not bad else f"  {bad} çakışma")
 
 print("Kafa eğimi -> boyun/kapak çarpması (mm³):")
-g = grid(-62, 56, -60, 60, G_UST - 2, EKSEN_Z + 60)
+g = grid(-62, 60, -60, 60, G_UST - 2, EKSEN_Z + 60)
 for e in (-40, -25, 0, 25, 40):
     v1 = overlap(lambda x, y, z: kafa_m(x, y, z, e), boyun, g, shrink=0)
     v2 = overlap(lambda x, y, z: kafa_m(x, y, z, e), kapak, g, shrink=0)
     print(f"  eğim {e:+3d}°: boyun {v1:.1f}  kapak {v2:.1f}")
 print("Parça-parça (montaj):")
-g = grid(-62, 56, -56, 56, -1, K_UST + 30)
+g = grid(-62, 60, -60, 60, -1, K_UST + 30)
 for a, b in (("govde", "alt_plaka"), ("govde", "kapak"), ("kapak", "boyun"), ("alt_plaka", "kapak")):
     print(f"  {a} ∩ {b}: {overlap(parts_lo[a], parts_lo[b], g, shrink=0):.1f}")
 

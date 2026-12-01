@@ -31,34 +31,38 @@ SPLINE_D, SPLINE_L = 5.7, 3.5   # ÖLÇ: 25T/Ø5.9 mile sıkı geçme (metal di�
 KORNA_DELIK_C = 14.0        # ÖLÇ: korna vida çemberi
 KORNA_VIDA = 3.4            # M3 geçiş (kornada M3 insert)
 
-# Pi 5 (85 x 56, delikler 58 x 49, kenardan 3.5) DİK durur: uzun kenar yatay (x), kart düzlemi xz.
-# Kartın alt yüzü öne (-y) bakar, bileşenler + HAT arkaya (+y). SD ucu -x, USB/Ethernet ucu +x.
-# Bu yönde GPIO ALT uzun kenarda (arkaya bakar), USB-C ÜST uzun kenarda (yukarı bakar, düz kablo).
-PI_W, PI_H = 85.0, 56.0
-PI_Z0 = 16.0                        # kartın alt kenarı (alt plaka basıldı, değişmez)
-PI_Z1 = PI_Z0 + PI_H                # 72
-PI_YB = -9.0                        # kartın alt yüzü (ön); HAT köşesi duvara sığsın
-PI_YIGIN = 38.0                     # ÖLÇ: Pi + Active Cooler + M.2 HAT+ (+SSD), kart dahil
-PI_DX = 8.0                         # Pi sağa kaydırıldı: USB/Ethernet uçları gövde yüzeyine gelsin
-PI_DELIK = [(PI_DX - 39.0, PI_Z0 + 3.5), (PI_DX + 19.0, PI_Z0 + 3.5), (PI_DX - 39.0, PI_Z0 + 52.5), (PI_DX + 19.0, PI_Z0 + 52.5)]   # (x, z)
-PI_USBC_X = PI_DX - 42.5 + 11.2
+# Pi 5 YATAY, M.2 HAT+ yanında DİK (PCIe şerit kablosuyla). Üstten bakış:
+#   USB/Ethernet ucu -x (sol duvar), SD/PCIe ucu +x (HAT burada dik durur),
+#   GPIO kenarı -y (ön), HDMI/USB-C kenarı +y (arka).
+PI_X0, PI_X1 = -51.0, 34.0          # kart x aralığı (85)
+PI_Y = 28.0                         # kart y: ±28 (56)
+PI_Z = 9.0                          # kartın alt yüzü (ayak 6)
+PI_AYAK = PI_Z - 3.0
+PI_DELIK = [(PI_X1 - 3.5, -24.5), (PI_X1 - 3.5, 24.5), (PI_X1 - 61.5, -24.5), (PI_X1 - 61.5, 24.5)]   # (x, y)
+PI_USBC_X = PI_X1 - 11.2            # USB-C: arka kenar, SD ucundan 11.2
+PI_YIGIN = 26.0                     # ÖLÇ: kart + soğutucu + GPIO jumper boyu (kart altından)
+GPIO_X = (PI_X1 - 58.5, PI_X1 - 6.5)   # ÖLÇ: 40 pin başlığın x aralığı
+# M.2 HAT+ dik: kart düzlemi yz, 65 yüksek x 56.5 geniş; SSD + PCIe soketi Pi'ye (-x) bakar
+HAT_X = 41.0                        # HAT kartının Pi'ye bakan yüzü
+HAT_Z0, HAT_H, HAT_W = 11.0, 65.0, 56.5
+HAT_BILESEN = 5.0                   # ÖLÇ: SSD + soket yüksekliği (Pi tarafında)
 PLAKA_T = 3.0
-TASIYICI_Y = (PI_YB - 7, PI_YB - 4) # Pi taşıyıcı duvarı (alt plakadan yükselir)
-BUS_Y = (-41.0, -38.0)              # servo kartı taşıyıcı duvarı
-BUS_KART = (-20, 20, 20, 45)        # ÖLÇ: Bus Servo Adapter (A) x0, x1, z0, z1
-DC_ACI, DC_Z = 235.0, 60.0          # 12 V jak: sol-ön duvar, servo kartının üstü
+BUS_Y = (40.0, 43.0)                # servo kartı taşıyıcı duvarı (arka)
+BUS_KART = (-30, 10, 8, 40)         # ÖLÇ: Bus Servo Adapter (A) x0, x1, z0, z1
+DC_ACI, DC_Z = 60.0, 50.0           # 12 V jak: sağ-arka duvar
+M3_PILOT = 1.4                      # M3 vida doğrudan plastiğe (Ø2.8 kılavuz), insert YOK
 
 # Gövde
-G_R = 55.0
+G_R = 59.0                          # Ø118: yatay Pi + dik HAT sığsın
 G_IC = G_R - DUVAR
-G_UST = PI_Z1 + 3 + SV_H + 0.5      # tüp üst kenarı = kapak alt yüzü (110.5): pan servo Pi'nin üstünde
+G_UST = HAT_Z0 + HAT_H + 2 + SV_H + 0.5   # tüp üst kenarı = kapak alt yüzü: pan servo HAT'ın üstünde
 K_T = 4.0                           # kapak kalınlığı
 K_UST = G_UST + K_T                 # 89.5
 KORNA_UST = K_UST + 1.5             # pan kornasının üst yüzü
 SV_PAN_UST = KORNA_UST - SV_CIKINTI # pan servo üst yüzü
 PLAKA_KULE_ACI = [45, 135, 225, 315]
 KAPAK_KULE_ACI = [90, 220, 330]
-KULE_R = 48.0
+KULE_R = 52.0
 
 # Boyun
 BOYUN_T = 5.0
@@ -151,7 +155,7 @@ def govde(x, y, z):
         web = I(I(cyl(x, y, z, "z", (0, 0), G_R - 1, PLAKA_T, 40), lat - 4), (KULE_R - 4) - along)
         web = I(web, (z - (PLAKA_T + 7)) - (along - (KULE_R - 4)))
         k = U(k, web)
-        k = D(k, cyl(x, y, z, "z", (cx, cy), 2.0, PLAKA_T - 1, PLAKA_T + 6))
+        k = D(k, cyl(x, y, z, "z", (cx, cy), M3_PILOT, PLAKA_T - 1, PLAKA_T + 6.5))
         sol = U(sol, k)
     # kapak kuleleri (üstte, M3 insert yukarıdan) + altta 45° koni
     for a in KAPAK_KULE_ACI:
@@ -160,7 +164,7 @@ def govde(x, y, z):
         k = U(cyl(x, y, z, "z", (cx, cy), 4.0, G_UST - 8, G_UST), cyl(x, y, z, "z", (cx, cy), 0.3, G_UST - 14, G_UST - 8, 4.0))
         web = I(cyl(x, y, z, "z", (0, 0), G_R - 1, G_UST - 8, G_UST), I(np.abs(x * sa - y * ca) - 3, -(x * ca + y * sa - KULE_R)))
         k = U(k, web)
-        k = D(k, cyl(x, y, z, "z", (cx, cy), 2.0, G_UST - 6.5, G_UST + 1))
+        k = D(k, cyl(x, y, z, "z", (cx, cy), M3_PILOT, G_UST - 7.5, G_UST + 1))
         sol = U(sol, k)
     # DC jak: kavisli duvarda düz yatak (içte 3 mm panel)
     ca, sa = math.cos(math.radians(DC_ACI)), math.sin(math.radians(DC_ACI))
@@ -172,48 +176,53 @@ def govde(x, y, z):
     sol = D(sol, dc_cyl(9.5, G_IC - 1.5, 80))
     # --- açıklıklar ---
     kes = Un(
-        # USB + Ethernet (sağ, +x): portların ucu gövde yüzeyinde, açıkta
-        box(x, y, z, 38, 70, PI_YB + 0.5, PI_YB + 20, PI_Z0 + 1, PI_Z1 - 1),
-        # USB-C (üst kenar, yukarı bakar): düz kablo yukarı çıkıp sol duvardaki delikten çıkar
-        cyl(x, y, z, "x", (PI_YB + 5, 92), 6.0, -70, -40),
-        # microSD (sol, -x ucu, kartın ön yüzünde)                   ÖLÇ: yuvanın z konumu
-        box(x, y, z, -70, PI_DX - 40, PI_YB - 4, PI_YB + 4, PI_Z0 + 22, PI_Z0 + 34),
-        # GPIO penceresi (arka, +y): başlık kartın ALT kenarında, karşısında
-        box(x, y, z, PI_DX - 38, PI_DX + 18, 30, 70, PLAKA_T + 8, PI_Z0 + 20),
+        # USB + Ethernet (sol, -x): kartın ucu duvara dayanır, portlar açıkta
+        box(x, y, z, -75, PI_X0 + 1.5, -PI_Y - 1.5, PI_Y + 1.5, PI_Z - 2, PI_Z + 1.6 + 15),
+        # USB-C güç (arka, +y): düz fiş arkadan çıkar
+        box(x, y, z, PI_USBC_X - 7, PI_USBC_X + 7, PI_Y, 75, PI_Z - 1, PI_Z + 1.6 + 8.5),
+        # microSD (sağ, +x): kartın altında, HAT'ın altından                 ÖLÇ
+        box(x, y, z, PI_X1 - 2, 75, -8, 8, PLAKA_T + 0.5, PI_Z + 0.5),
+        # GPIO penceresi (ön, -y): başlığın karşısı
+        box(x, y, z, GPIO_X[0] - 2, GPIO_X[1] + 2, -75, -PI_Y - 10, PI_Z + 2, PI_Z + 1.6 + 26),
         # 12 V DC jak
         dc_cyl(5.5, 30, 80),
-        # yan havalandırma (±x), pan servo hizası
-        *[I(cyl(x, y, z, "x", (yy, zz), 1.3, -70, 70), np.abs(x) - 40) for zz in range(84, 106, 5) for yy in (-9, 9)],
-        *[I(box(x, y, z, -70, 70, -9, 9, zz - 1.3, zz + 1.3), np.abs(x) - 40) for zz in range(84, 106, 5)],
+        # yan havalandırma (sağ, +x): HAT/SSD hizası
+        *[I(box(x, y, z, 40, 75, -14, 14, zz - 1.3, zz + 1.3), x - 40) for zz in range(30, 71, 6)],
     )
     return D(sol, kes)
 
 
 def alt_plaka(x, y, z):
     p = cyl(x, y, z, "z", (0, 0), G_IC - B, 0, PLAKA_T)
-    # Pi taşıyıcı duvarı + ayaklar (vida önden, HAT direklerine)
-    ty0, ty1 = TASIYICI_Y
-    duvar_pi = box(x, y, z, PI_DX - 40, PI_DX + 40, ty0, ty1, PLAKA_T - 0.01, PI_Z1)
-    for rx in (PI_DX - 30, PI_DX, PI_DX + 30):   # dik kaburgalar
-        duvar_pi = U(duvar_pi, box(x, y, z, rx - 1.5, rx + 1.5, ty0 - 6, ty0 + 0.01, PLAKA_T - 0.01, PI_Z1 - 6))
-    ayak = Un(*[cyl(x, y, z, "y", (px, pz), 3.25, ty1 - 0.01, PI_YB) for px, pz in PI_DELIK])
-    # servo kartı taşıyıcısı (dik), cırt/zip yuvaları
+    # Pi ayakları (M2.5 alttan, üstte somun)
+    ayak = Un(*[cyl(x, y, z, "z", (px, py), 3.25, PLAKA_T - 0.01, PI_Z) for px, py in PI_DELIK])
+    # HAT kızakları: iki dik U-ray, HAT yukarıdan kayarak oturur (vida yok)
+    hx0, hx1 = HAT_X - 0.3, HAT_X + 1.6 + 0.3
+    ray = Un(*[box(x, y, z, hx0 - 3, hx1 + 3, s * (HAT_W / 2 - 2.0) if s > 0 else -(HAT_W / 2 + 3.2),
+                   (HAT_W / 2 + 3.2) if s > 0 else -(HAT_W / 2 - 2.0), PLAKA_T - 0.01, HAT_Z0 + HAT_H - 8) for s in (1, -1)])
+    ray = D(ray, box(x, y, z, hx0, hx1, -(HAT_W / 2 + 0.6), HAT_W / 2 + 0.6, HAT_Z0, 200))   # kızak oluğu
+    ray = D(ray, box(x, y, z, hx0 - 10, hx1 + 10, -(HAT_W / 2 - 2.0) - 0.01, HAT_W / 2 - 2.0 + 0.01, -1, 200))
+    ray = I(ray, cyl(x, y, z, "z", (0, 0), G_IC - B, -1, 200))
+    # servo kartı taşıyıcısı (arka, dik), cırt/zip yuvaları
     by0, by1 = BUS_Y
-    duvar_bus = box(x, y, z, -25, 25, by0, by1, PLAKA_T - 0.01, BUS_KART[3] + 8)
-    for zz in (BUS_KART[2] + 3, BUS_KART[3] - 3):
-        for xx in (-14, 14):
+    duvar_bus = box(x, y, z, BUS_KART[0] - 4, BUS_KART[1] + 4, by0, by1, PLAKA_T - 0.01, BUS_KART[3] + 4)
+    for zz in (BUS_KART[2] + 6, BUS_KART[3] - 6):
+        for xx in (BUS_KART[0] + 6, BUS_KART[1] - 6):
             duvar_bus = D(duvar_bus, box(x, y, z, xx - 2, xx + 2, by0 - 1, by1 + 1, zz - 1.5, zz + 1.5))
-    p = Un(p, duvar_pi, ayak, duvar_bus)
+    duvar_bus = U(duvar_bus, Un(*[box(x, y, z, xx - 1.5, xx + 1.5, by1 - 0.01, by1 + 6, PLAKA_T - 0.01, BUS_KART[3] - 4)
+                                  for xx in (BUS_KART[0] - 2, BUS_KART[1] + 2)]))
+    duvar_bus = I(duvar_bus, cyl(x, y, z, "z", (0, 0), G_IC - B, -1, 200))
+    p = Un(p, ayak, ray, duvar_bus)
     kes = []
-    for px, pz in PI_DELIK:   # M2.5, önden; baş gömülü
-        kes += [cyl(x, y, z, "y", (px, pz), 1.45, ty0 - 7, PI_YB + 1), cyl(x, y, z, "y", (px, pz), 2.8, ty0 - 7, ty0 + 1.6)]
+    for px, py in PI_DELIK:   # M2.5 alttan, baş gömülü
+        kes += [cyl(x, y, z, "z", (px, py), 1.45, -1, PI_Z + 1), cyl(x, y, z, "z", (px, py), 2.8, -1, 1.6)]
     for a in PLAKA_KULE_ACI:    # M3 havşa
         cx, cy = KULE_R * math.cos(math.radians(a)), KULE_R * math.sin(math.radians(a))
         kes += [cyl(x, y, z, "z", (cx, cy), 1.7, -1, PLAKA_T + 1), cyl(x, y, z, "z", (cx, cy), 3.3, -0.01, 1.6, 1.7)]
-    for i in range(5):          # havalandırma: Pi'nin arkasında (HAT/fan altı) ve önde
-        kes.append(box(x, y, z, -30, 30, 8 + i * 7, 11 + i * 7, -1, PLAKA_T + 1))
-    for a in (60, 120, 270):    # lastik ayak yuvaları (Ø10)
-        kes.append(cyl(x, y, z, "z", (40 * math.cos(math.radians(a)), 40 * math.sin(math.radians(a))), 5.25, -1, 1.0))
+    for i in range(6):          # havalandırma: Pi altı
+        kes.append(box(x, y, z, PI_X0 + 10, PI_X1 - 12, -20 + i * 7, -17 + i * 7, -1, PLAKA_T + 1))
+    for a in (30, 150, 270):    # lastik ayak yuvaları (Ø10)
+        kes.append(cyl(x, y, z, "z", (44 * math.cos(math.radians(a)), 44 * math.sin(math.radians(a))), 5.25, -1, 1.0))
     return D(p, Un(*kes))
 
 
@@ -239,7 +248,7 @@ def kapak(x, y, z):
     # kelepçe kuleleri (servo altındaki şerit, 2x M3 insert)
     for s in (-1, 1):
         kafes = U(kafes, D(cyl(x, y, z, "z", (KELEPCE_X, s * 18.5), 3.8, z0 - 0.3, G_UST),
-                           cyl(x, y, z, "z", (KELEPCE_X, s * 18.5), 2.0, z0 - 1, z0 + 6)))
+                           cyl(x, y, z, "z", (KELEPCE_X, s * 18.5), M3_PILOT, z0 - 1, z0 + 7)))
     k = Un(k, kafes)
     kes = [cyl(x, y, z, "z", (0, 0), 11.5, G_UST - 1, K_UST + 1),                       # korna + mil
            yay_yarik(x, y, z)]                                                            # kablo yay yarığı (pan dönerken)
@@ -319,7 +328,7 @@ def kafa(x, y, z):
     kes = [cyl(x, y, z, "y", (0, EKRAN_Z), EKRAN_PENCERE / 2, YUZ_Y - 5, YUZ_Y + DUVAR + 0.01),   # ekran penceresi
            box(x, y, z, -KAM_LENS_KARE / 2, KAM_LENS_KARE / 2, YUZ_Y - 5, KAM_KART_Y, KAM_Z - KAM_LENS_KARE / 2, KAM_Z + KAM_LENS_KARE / 2),  # kamera lens bloğu
            cyl(x, y, z, "x", (0, 0), 11.5, SV_T_YUZ - 0.5, DUZ_X + 1),                          # sağ: korna deliği
-           cyl(x, y, z, "x", (0, 0), 2.0, -KOL_IC - 3, -KOL_IC + 0.3 + 9)]                        # sol: M3 insert (9 derin)
+           cyl(x, y, z, "x", (0, 0), M3_PILOT, -KOL_IC - 3, -KOL_IC + 0.3 + 11)]                  # sol: M3 vida doğrudan (11 derin)
     for dx, dz in EKRAN_VIDA:  # M2 kendinden kılavuzlu, arkadan (yüze çıkmaz)
         kes.append(cyl(x, y, z, "y", (dx, EKRAN_Z + dz), 0.9, YUZ_Y + 0.8, YUZ_Y + DUVAR + EKRAN_ON + 0.1))
     for dx, dz in KAM_DELIK:   # M2 vida yüzden, somun kartın arkasında
@@ -329,7 +338,7 @@ def kafa(x, y, z):
     kes.append(box(x, y, z, KABLO_X - 5, KABLO_X + 5, -9, 9, -70, -36))
     # birleştirme vidaları: M3x16, arkadan; önde insert
     for px, pz in KAFA_VIDA:
-        kes += [cyl(x, y, z, "y", (px, pz), 2.0, BOLME_Y - 7, BOLME_Y),            # ön: insert Ø4
+        kes += [cyl(x, y, z, "y", (px, pz), M3_PILOT, BOLME_Y - 7.5, BOLME_Y),       # ön: M3 kılavuz
                 cyl(x, y, z, "y", (px, pz), 1.7, BOLME_Y - 0.1, BOLME_Y + 10.1),  # arka: geçiş
                 cyl(x, y, z, "y", (px, pz), 3.3, BOLME_Y + 10, 80)]               # vida başı kanalı
     # ekranın dilindeki kare soket (pin başlığı + dupont yuvaları) için arkada boşluk
@@ -352,7 +361,7 @@ def korna(x, y, z):   # 2 adet bas. Kendi koordinatı: servo tarafı z=0, dış 
            cyl(x, y, z, "z", (0, 0), 3.2, KORNA_T - 2.5, KORNA_T + 1)]            # vida başı
     for i in range(4):
         a = math.radians(45 + 90 * i)
-        kes.append(cyl(x, y, z, "z", (KORNA_DELIK_C / 2 * math.cos(a), KORNA_DELIK_C / 2 * math.sin(a)), 2.0, KORNA_T - 4.5, KORNA_T + 1))
+        kes.append(cyl(x, y, z, "z", (KORNA_DELIK_C / 2 * math.cos(a), KORNA_DELIK_C / 2 * math.sin(a)), M3_PILOT, -1, KORNA_T + 1))
     return D(p, Un(*kes))
 
 
@@ -411,7 +420,7 @@ def to_bed(v):
 PARTS = {
     # ad: (fonksiyon, sınırlar, baskı yönü dönüşümü)
     "govde":     (govde, ((-G_R - 1, G_R + 1), (-G_R - 1, G_R + 1), (-0.5, G_UST + 0.5)), lambda v: flip_z(v, G_UST)),
-    "alt_plaka": (alt_plaka, ((-G_IC, G_IC), (-G_IC, G_IC), (-0.5, PI_Z1 + 0.5)), lambda v: v),
+    "alt_plaka": (alt_plaka, ((-G_IC, G_IC), (-G_IC, G_IC), (-0.5, HAT_Z0 + HAT_H)), lambda v: v),
     "kapak":     (kapak, ((-G_R - 1, G_R + 1), (-G_R - 1, G_R + 1), (G_UST - SV_H - 10, K_UST + 0.5)), lambda v: flip_z(v, K_UST)),
     "kelepce":   (kelepce, ((-6, 6), (-24, 24), (-0.5, 4)), lambda v: v),
     "boyun":     (boyun, ((-KOL_IC - GOBEK_L - 1, KOL_IC + KOL_T + 1), (-33, 33), (BOYUN_Z0 - 0.5, EKSEN_Z + KOL_W / 2 + 0.5)),

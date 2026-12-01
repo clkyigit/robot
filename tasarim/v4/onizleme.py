@@ -13,7 +13,7 @@ for n, (fn, bounds, _) in PARTS.items():
     meshes[n] = (assembly_transform(n, v), f)
 light = np.array([0.4, -0.6, 0.7]); light /= np.linalg.norm(light)
 fig = plt.figure(figsize=(14, 8), dpi=110)
-for k, (el, az, title) in enumerate(((15, -60, "Önden (DC jak sol-önde)"), (15, 150, "Arkadan (GPIO penceresi)"), (10, 0, "Sağdan (USB/Ethernet)"))):
+for k, (el, az, title) in enumerate(((15, -75, "Önden (GPIO penceresi)"), (15, 165, "Soldan (USB/Ethernet)"), (15, 75, "Arkadan (USB-C, 12 V)"))):
     ax = fig.add_subplot(1, 3, k + 1, projection="3d")
     T, C = [], []
     for n, (v, f) in meshes.items():
@@ -23,6 +23,6 @@ for k, (el, az, title) in enumerate(((15, -60, "Önden (DC jak sol-önde)"), (15
         base = np.array(matplotlib.colors.to_rgb(renk[n]))
         T.append(tri); C.append(np.clip(base[None] * sh[:, None], 0, 1))
     ax.add_collection3d(Poly3DCollection(np.concatenate(T), facecolors=np.concatenate(C), linewidths=0))
-    ax.set_xlim(-60, 60); ax.set_ylim(-60, 60); ax.set_zlim(0, 215); ax.set_box_aspect((120, 120, 215))
+    ax.set_xlim(-62, 62); ax.set_ylim(-62, 62); ax.set_zlim(0, 240); ax.set_box_aspect((124, 124, 240))
     ax.view_init(el, az); ax.set_axis_off(); ax.set_title(title)
 plt.tight_layout(); plt.savefig("onizleme.png"); print("ok")
