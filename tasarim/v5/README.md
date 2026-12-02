@@ -14,12 +14,14 @@
 | korna × 2 | turuncu | düz | |
 | mil_burcu | turuncu | flanş tablada, %100 dolgu | |
 | segman | — | düz, %100 dolgu | |
+| goz_tutucu × 2 | — | düz | ekranı arkadan tutar, 2 × M3×8 |
 | kafa_on | beyaz | yüz tablada | iki göz + kamera, geçme dudağı |
 | kafa_arka | beyaz | arka yüz tablada | tilt servo cebi, alt yarık |
 
 ## Yerleşim
 - Gövde: Pi yatay (USB/Ethernet sol yüzde, düz duvara dayalı), M.2 HAT sağda dik (kızak), servo kartı arkada.
-  Ön: GPIO penceresi (altta) + hoparlör ızgarası. Arka: USB-C, 12 V jak. Sağ: SD yarığı + havalandırma.
+  Ön: GPIO penceresi (altta). Arka: USB-C, 12 V jak (servo beslemesi dışarıdan). Sağ: SD yarığı + havalandırma.
+  Mikrofon ve hoparlör dışarıda, USB'den (sol yüz).
 - Pan servo kapağın altında asılı (gövdesi sola uzanır). Boyun: kısa çatal, kulakları kafanın altındaki yarıktan girer.
 - Kafa: iki ekran (göz, merkezler ±27 mm), kamera aralarının altında (soket aşağı). Tilt servo kafanın içinde.
 - Sol pivot: 2 × 608ZZ boyunun göbeğinde (içten bastırılır). mil_burcu kafanın sol dış yüzünden girer, burun + rulmanlardan
@@ -28,15 +30,16 @@
 
 ## Vidalar (hepsi M3, insert yok, delikler Ø2.8)
 4 × M3×8 havşa (alt plaka), 4 × M3×8 (kapak), 2 × M3×10 (kelepçe), 4 × M3×16 (kafa kabukları), 8 × M3×8 (korna → boyun),
-2 × M3×6 (korna merkez). M2.5×12 + somun × 4 (Pi). M2×10 + somun × 4 (kamera). M2×6 × 4 (iki ekran).
+2 × M3×6 (korna merkez), 4 × M3×8 (göz tutucular).
+M2 yalnız iki yerde: Pi 4 × M2×8 (üstten, ayaklara diş açar), kamera 4 × M2×10 + somun (v4'teki gibi).
 
 ## Montaj
-1. Pi alt plakaya (alttan M2.5, üstte somun), HAT kızağa, servo kartı arka duvara. Plakayı gövdeye 4 × M3.
+1. Pi alt plakaya (üstten 4 × M2), HAT kızağa, servo kartı arka duvara. Plakayı gövdeye 4 × M3.
 2. Pan servo kapak kafesine + kelepçe. Kapağı gövdeye 4 × M3. Kornayı pan servoya, boyunu kornaya 4 × M3.
 3. 2 × 608'i boyunun sol göbeğine içten bastır.
 4. Kafa_arka: tilt servoyu cebe sür, kornayı mile tak. Kafa_arka'yı yukarıdan boyuna indir (kulaklar alt yarıktan girer).
    Sağ kulağı kornaya 4 × M3 (içeriden). Solda mil_burcu'yu dışarıdan it, içeriden segmanı kanala tak.
-5. Ekranları ve kamerayı kafa_on'a tak, kabloları alt yarıktan indir. Kafa_on'u dudağından geçir, 4 × M3×16.
+5. Ekranları yuvalarına koy, arkadan göz_tutucu ile (2 × M3) sabitle; kamerayı M2 ile tak; kabloları alt yarıktan indir. Kafa_on'u dudağından geçir, 4 × M3×16.
 
 ## İki ekran bağlantısı
 İki ekran SCL, SDA, DC, RST, VCC, GND'yi paylaşır; CS ayrı: 1. göz CS → pin 24 (CE0), 2. göz CS → pin 26 (CE1).

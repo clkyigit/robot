@@ -80,7 +80,12 @@ YUZ_Y = -HD                              # yüz düzlemi
 KAM_KART_Y = YUZ_Y + 7.0
 BOLME_Y = -18.0                          # ön/arka kabuk
 KAFA_VIDA = [(-48.0, 66.0), (48.0, 66.0), (-48.0, -6.0), (48.0, -6.0)]
-TILT = 30.0                              # kafa eğim sınırı ± (kontrol)
+TILT = 30.0
+M2_PILOT = 0.85                          # M2 vida doğrudan plastiğe (Ø1.7)
+GOZ_BAR = (25.0, 3.0, 8.0)               # göz tutucu: vida aralığı yarısı, kalınlık, en
+def goz_vidalar(gx, gz):                 # tutucu çapraz durur (köşelere ve kameraya değmesin)
+    d = GOZ_BAR[0] / math.sqrt(2) * (1 if gx > 0 else -1)
+    return [(gx + d, gz + abs(d)), (gx - d, gz - abs(d))]                              # kafa eğim sınırı ± (kontrol)
 
 
 def pan_servo_kutu():   # gövdesi -x yönüne uzanır (HAT'tan uzak)
@@ -115,7 +120,6 @@ def govde(x, y, z):
         box(x, y, z, PI_X1 - 2, 90, -8, 8, PLAKA_T + 0.5, PI_Z + 0.5),                            # microSD (sağ)
         box(x, y, z, GPIO_X[0] - 3, GPIO_X[1] + 3, -90, -PI_Y - 10, PI_Z + 2, PI_Z + 1.6 + 26),  # GPIO (ön)
         cyl(x, y, z, "y", (DC_X, DC_Z), 5.5, 30, 90),                                             # 12 V jak
-        *[box(x, y, z, -38, 38, -90, -40, zz - 1.3, zz + 1.3) for zz in range(46, 71, 6)],       # ön hoparlör ızgarası
         *[box(x, y, z, 50, 90, -16, 16, zz - 1.3, zz + 1.3) for zz in range(28, 71, 6)],         # sağ havalandırma
     )
     return D(sol, kes)
@@ -138,9 +142,7 @@ def alt_plaka(x, y, z):
                       for xx in (BUS_KART[0] - 2, BUS_KART[1] + 2)]))
     p = Un(p, ayak, ray, bus)
     p = I(p, ic)
-    kes = []
-    for px, py in PI_DELIK:
-        kes += [cyl(x, y, z, "z", (px, py), 1.45, -1, PI_Z + 1), cyl(x, y, z, "z", (px, py), 2.8, -1, 1.6)]
+    kes = [cyl(x, y, z, "z", (px, py), M2_PILOT, PLAKA_T - 2, PI_Z + 1) for px, py in PI_DELIK]   # M2 üstten, ayağa diş açar
     for cx, cy in KOSE:
         kes += [cyl(x, y, z, "z", (cx, cy), 1.7, -1, PLAKA_T + 1), cyl(x, y, z, "z", (cx, cy), 3.3, -0.01, 1.6, 1.7)]
     for i in range(6):
@@ -241,7 +243,7 @@ def kafa(x, y, z):
         r = D(cyl(x, y, z, "y", (gx, gz), EKRAN_KART / 2 + 2.4, YUZ_Y + DUVAR - 0.01, YUZ_Y + DUVAR + EKRAN_KALINLIK),
               cyl(x, y, z, "y", (gx, gz), EKRAN_KART / 2 + B, YUZ_Y, YUZ_Y + DUVAR + EKRAN_KALINLIK + 1))
         r = D(r, box(x, y, z, gx - 13, gx + 13, YUZ_Y, YUZ_Y + 20, gz - 32, gz - 14))
-        r = U(r, Un(*[cyl(x, y, z, "y", (gx + dx, gz + dz), 2.6, YUZ_Y + 1, YUZ_Y + DUVAR + EKRAN_ON) for dx, dz in EKRAN_VIDA]))
+        r = U(r, Un(*[cyl(x, y, z, "y", v, 4.0, YUZ_Y + 1, YUZ_Y + DUVAR + EKRAN_KALINLIK) for v in goz_vidalar(gx, gz)]))
         goz.append(r)
     kam = Un(*[cyl(x, y, z, "y", (dx, KAM_Z + dz), 2.4, YUZ_Y + 1, KAM_KART_Y) for dx, dz in KAM_DELIK])
     kule = Un(*[cyl(x, y, z, "y", (px, pz), 4.0, BOLME_Y - 8, BOLME_Y + 10) for px, pz in KAFA_VIDA])
@@ -249,9 +251,9 @@ def kafa(x, y, z):
     kes = []
     for gx, gz in GOZ:
         kes.append(cyl(x, y, z, "y", (gx, gz), EKRAN_PENCERE / 2, YUZ_Y - 5, YUZ_Y + DUVAR + 0.01))
-        kes += [cyl(x, y, z, "y", (gx + dx, gz + dz), 0.9, YUZ_Y + 0.8, YUZ_Y + DUVAR + EKRAN_ON + 0.1) for dx, dz in EKRAN_VIDA]
+        kes += [cyl(x, y, z, "y", v, M3_PILOT, YUZ_Y + DUVAR - 0.5, YUZ_Y + DUVAR + EKRAN_KALINLIK + 0.1) for v in goz_vidalar(gx, gz)]
     kes.append(box(x, y, z, -KAM_LENS_KARE / 2, KAM_LENS_KARE / 2, YUZ_Y - 5, KAM_KART_Y, KAM_Z - KAM_LENS_KARE / 2, KAM_Z + KAM_LENS_KARE / 2))
-    for dx, dz in KAM_DELIK:
+    for dx, dz in KAM_DELIK:   # M2 vida yüzden, somun kartın arkasında (v4'te denendi)
         kes += [cyl(x, y, z, "y", (dx, KAM_Z + dz), 1.15, YUZ_Y - 1, KAM_KART_Y + 1),
                 cyl(x, y, z, "y", (dx, KAM_Z + dz), 2.1, YUZ_Y - 1, YUZ_Y + 1.2)]
     kes.append(cyl(x, y, z, "x", (0, 0), BURC_D / 2 + 0.05, -HW - 2, NOSE_X1 + 1))       # burç deliği
@@ -298,6 +300,13 @@ def segman(x, y, z):      # iç bileziğe basar: dış çap 11.5 (608 iç bilezi
     return U(p, box(x, y, z, -1.5, 1.5, 5, 10, 0, KANAL_W - 0.2))
 
 
+def goz_tutucu(x, y, z):  # 2 adet: ekranın arkasına yatar, iki ucundan M3×8 ile vidalanır
+    a, t, w = GOZ_BAR
+    p = U(box(x, y, z, -a, a, -w / 2, w / 2, 0, t), Un(*[cyl(x, y, z, "z", (s_ * a, 0), 4.0, 0, t) for s_ in (-1, 1)]))
+    return D(p, Un(*[U(cyl(x, y, z, "z", (s_ * a, 0), 1.7, -1, t + 1), cyl(x, y, z, "z", (s_ * a, 0), 3.0, t - 1.6, t + 1))
+                     for s_ in (-1, 1)]))
+
+
 # ================= Üretim =================
 def flip_z(v, top):
     return np.stack([v[:, 0], -v[:, 1], top - v[:, 2]], 1)
@@ -313,6 +322,7 @@ PARTS = {
     "korna":     (korna, ((-11, 11), (-11, 11), (-0.5, KORNA_T + 0.5)), lambda v: v),
     "mil_burcu": (mil_burcu, ((-8, 8), (-8, 8), (-0.5, 50)), lambda v: v),
     "segman":    (segman, ((-7, 7), (-11, 11), (-0.5, 2.5)), lambda v: v),
+    "goz_tutucu": (goz_tutucu, ((-30, 30), (-5, 5), (-0.5, GOZ_BAR[1] + 0.5)), lambda v: v),
     "kafa_on":   (kafa_on, HEAD_B, lambda v: to_bed(rot_x(v, 90))),
     "kafa_arka": (kafa_arka, ((-HW - 1, HW + 1), (BOLME_Y - 0.5, HD + 1), (HZ0 - 1, HZ1 + 1)), lambda v: to_bed(rot_x(v, -90))),
 }
