@@ -1,0 +1,46 @@
+# Robot v5 — alçak, tıknaz, iki gözlü
+
+`python3 robot_v5.py` → `stl/` (10 parça) · `python3 kontrol5.py` → çakışma raporu · `python3 onizleme5.py` → önizleme.
+Ölçüler: gövde 124 × 108 × 82, kafa 128 × 92 × 104, toplam boy ≈ 214 mm. Kafa ±30° eğilir, pan ±60°.
+
+## Parçalar (STL'ler baskı yönünde)
+| Parça | Renk önerisi | Baskı | Not |
+|---|---|---|---|
+| govde | beyaz | baş aşağı (üst kenar tablada) | pencere köprüleri desteksiz |
+| alt_plaka | gri/beyaz | düz | Pi ayakları, HAT kızakları, servo kartı duvarı |
+| kapak | turuncu | üst yüz tablada | pan servo kafesi |
+| kelepce | — | düz | |
+| boyun | turuncu | tabla aşağıda | sağ kulak korna, sol göbek 2 × 608 |
+| korna × 2 | turuncu | düz | |
+| mil_burcu | turuncu | flanş tablada, %100 dolgu | |
+| segman | — | düz, %100 dolgu | |
+| kafa_on | beyaz | yüz tablada | iki göz + kamera, geçme dudağı |
+| kafa_arka | beyaz | arka yüz tablada | tilt servo cebi, alt yarık |
+
+## Yerleşim
+- Gövde: Pi yatay (USB/Ethernet sol yüzde, düz duvara dayalı), M.2 HAT sağda dik (kızak), servo kartı arkada.
+  Ön: GPIO penceresi (altta) + hoparlör ızgarası. Arka: USB-C, 12 V jak. Sağ: SD yarığı + havalandırma.
+- Pan servo kapağın altında asılı (gövdesi sola uzanır). Boyun: kısa çatal, kulakları kafanın altındaki yarıktan girer.
+- Kafa: iki ekran (göz, merkezler ±27 mm), kamera aralarının altında (soket aşağı). Tilt servo kafanın içinde.
+- Sol pivot: 2 × 608ZZ boyunun göbeğinde (içten bastırılır). mil_burcu kafanın sol dış yüzünden girer, burun + rulmanlardan
+  geçer; içeride segmanla kilitlenir. Rulmandan vida geçmez.
+- Kablolar: kafanın alt yarığı → boyun tablasındaki arka delik → kapaktaki yay yarık → gövde.
+
+## Vidalar (hepsi M3, insert yok, delikler Ø2.8)
+4 × M3×8 havşa (alt plaka), 4 × M3×8 (kapak), 2 × M3×10 (kelepçe), 4 × M3×16 (kafa kabukları), 8 × M3×8 (korna → boyun),
+2 × M3×6 (korna merkez). M2.5×12 + somun × 4 (Pi). M2×10 + somun × 4 (kamera). M2×6 × 4 (iki ekran).
+
+## Montaj
+1. Pi alt plakaya (alttan M2.5, üstte somun), HAT kızağa, servo kartı arka duvara. Plakayı gövdeye 4 × M3.
+2. Pan servo kapak kafesine + kelepçe. Kapağı gövdeye 4 × M3. Kornayı pan servoya, boyunu kornaya 4 × M3.
+3. 2 × 608'i boyunun sol göbeğine içten bastır.
+4. Kafa_arka: tilt servoyu cebe sür, kornayı mile tak. Kafa_arka'yı yukarıdan boyuna indir (kulaklar alt yarıktan girer).
+   Sağ kulağı kornaya 4 × M3 (içeriden). Solda mil_burcu'yu dışarıdan it, içeriden segmanı kanala tak.
+5. Ekranları ve kamerayı kafa_on'a tak, kabloları alt yarıktan indir. Kafa_on'u dudağından geçir, 4 × M3×16.
+
+## İki ekran bağlantısı
+İki ekran SCL, SDA, DC, RST, VCC, GND'yi paylaşır; CS ayrı: 1. göz CS → pin 24 (CE0), 2. göz CS → pin 26 (CE1).
+İki ekranla CS **bağlı olmalı**. Yazılım (face.py) şimdilik tek ekran sürüyor.
+
+## ÖLÇ
+SSD yüksekliği (5 mm), servo kartı ölçüsü, SD yuvası, ekran camı kalınlığı (2.6), Pi + soğutucu yüksekliği (26).
