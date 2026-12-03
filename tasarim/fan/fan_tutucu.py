@@ -10,7 +10,7 @@ from robot_v4 import box, cyl, U, D, Un, mesh, write_stl
 
 DELIK = [(3.5, 3.5), (61.5, 3.5)]
 FAN_C = (32.0, 26.0)        # ÖLÇ: SoC merkezi (kızak ±5 mm)
-FAN, FAN_DELIK = 25.0, 10.0  # fan kenarı, delik yarı aralığı (20 mm)
+FAN, FAN_DELIK = 25.0, 8.5   # fan kenarı, delik yarı aralığı (ölçüldü: 17 mm)
 Z0, T = 10.0, 3.0           # plaka alt yüzü (kart üstünden), kalınlık
 Z1 = Z0 + T
 
