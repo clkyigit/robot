@@ -2,7 +2,7 @@
 x kart boyunca (85), y GPIO'ya doğru (56), z kartın üst yüzünden yukarı.
 Tutucu yalnız HDMI kenarındaki iki deliğe basar (GPIO kenarı jumper'lar için boş kalır).
 Pi'yi alt plakaya bağlayan M2 vida tutucunun ayağından geçer (M2×12, baş ayak içine gömülür).
-Fan: M2×12 + somun, kızaklı delikler (fan SoC'nin üstüne ±5 mm kaydırılabilir)."""
+Fan: M2×12 + somun (alttaki altıgen yuvaya)."""
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "v4"))
@@ -23,15 +23,16 @@ def tutucu(x, y, z):
              box(x, y, z, fx + FAN / 2 - 4, fx + FAN / 2 + 1, 3, fy, Z0, Z1))
     ayak = Un(*[cyl(x, y, z, "z", d, 3.0, 0, Z1) for d in DELIK])
     p = Un(kopru, kasa, kol, ayak)
-    kes = [cyl(x, y, z, "z", (fx, fy), 11.5, Z0 - 1, Z1 + 1)]                      # hava deliği
+    kes = [cyl(x, y, z, "z", (fx, fy), 9.5, Z0 - 1, Z1 + 1)]                       # hava deliği (vida köşelerine 1.4 mm et kalır)
     for d in DELIK:                                                                # M2 geçiş + gömme baş
         kes += [cyl(x, y, z, "z", d, 1.15, -1, Z1 + 1), cyl(x, y, z, "z", d, 2.2, 3.0, Z1 + 1)]
     for sx in (-1, 1):
         for sy in (-1, 1):
             cx, cy = fx + sx * FAN_DELIK, fy + sy * FAN_DELIK
-            kes.append(Un(box(x, y, z, cx - 5, cx + 5, cy - 1.15, cy + 1.15, Z0 - 1, Z1 + 1),
-                          cyl(x, y, z, "z", (cx - 5, cy), 1.15, Z0 - 1, Z1 + 1),
-                          cyl(x, y, z, "z", (cx + 5, cy), 1.15, Z0 - 1, Z1 + 1)))
+            kes.append(cyl(x, y, z, "z", (cx, cy), 1.15, Z0 - 1, Z1 + 1))           # M2 geçiş
+            ang = np.arctan2(y - cy, x - cx); rr = np.sqrt((x - cx) ** 2 + (y - cy) ** 2)
+            hexd = rr * np.cos(((ang + np.pi / 6) % (np.pi / 3)) - np.pi / 6) - 2.1   # M2 somun yuvası (4 mm)
+            kes.append(np.maximum(hexd, np.maximum((Z0 - 1) - z, z - (Z0 + 1.6))))
     return D(p, Un(*kes))
 
 
