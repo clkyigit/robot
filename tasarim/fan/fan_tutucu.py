@@ -11,8 +11,10 @@ from robot_v4 import box, cyl, U, D, Un, mesh, write_stl
 DELIK = [(3.5, 3.5), (61.5, 3.5)]
 FAN_C = (32.0, 26.0)        # ÖLÇ: iki fanın ortak merkezi (SoC civarı)
 FANLAR = [(FAN_C[0] - 12.5, FAN_C[1]), (FAN_C[0] + 12.5, FAN_C[1])]   # dip dibe iki fan
-FAN, FAN_DELIK = 25.0, 8.5   # fan kenarı, delik yarı aralığı (ölçüldü: 17 mm)
-Z0, T = 10.0, 3.0           # plaka alt yüzü (kart üstünden), kalınlık
+FAN_DELIK_IC = 17.0         # ölçüldü: fan deliklerinin İÇ kenarları arası
+FAN_DELIK_D = 2.5           # ÖLÇ: fan deliği çapı (25 mm fanlarda tipik)
+FAN, FAN_DELIK = 25.0, (FAN_DELIK_IC + FAN_DELIK_D) / 2   # merkezden merkeze 19.5
+Z0, T = 16.0, 3.0           # plaka alt yüzü (kart üstünden): kamera kablosu köprünün altından kıvrılır
 Z1 = Z0 + T
 
 
@@ -34,7 +36,7 @@ def tutucu(x, y, z):
         for sx in (-1, 1):
             for sy in (-1, 1):
                 cx, cy = cxf + sx * FAN_DELIK, cyf + sy * FAN_DELIK
-                kes.append(cyl(x, y, z, "z", (cx, cy), 1.15, Z0 - 1, Z1 + 1))   # M2 geçiş
+                kes.append(cyl(x, y, z, "z", (cx, cy), 1.3, Z0 - 1, Z1 + 1))    # M2 geçiş (Ø2.6, ±0.3 tolerans)
                 ang = np.arctan2(y - cy, x - cx); rr = np.sqrt((x - cx) ** 2 + (y - cy) ** 2)
                 hexd = rr * np.cos(((ang + np.pi / 6) % (np.pi / 3)) - np.pi / 6) - 2.1   # M2 somun yuvası
                 kes.append(np.maximum(hexd, np.maximum((Z0 - 1) - z, z - (Z0 + 1.6))))
