@@ -242,13 +242,14 @@ def kafa(x, y, z):
     for gx, gz in GOZ:
         r = D(cyl(x, y, z, "y", (gx, gz), EKRAN_KART / 2 + 2.4, YUZ_Y + DUVAR - 0.01, YUZ_Y + DUVAR + EKRAN_KALINLIK),
               cyl(x, y, z, "y", (gx, gz), EKRAN_KART / 2 + B, YUZ_Y, YUZ_Y + DUVAR + EKRAN_KALINLIK + 1))
-        r = D(r, box(x, y, z, gx - 13, gx + 13, YUZ_Y, YUZ_Y + 20, gz - 32, gz - 14))
         r = U(r, Un(*[cyl(x, y, z, "y", v, 4.0, YUZ_Y + 1, YUZ_Y + DUVAR + EKRAN_KALINLIK) for v in goz_vidalar(gx, gz)]))
         goz.append(r)
     kam = Un(*[cyl(x, y, z, "y", (dx, KAM_Z + dz), 2.4, YUZ_Y + 1, KAM_KART_Y) for dx, dz in KAM_DELIK])
     kule = Un(*[cyl(x, y, z, "y", (px, pz), 4.0, BOLME_Y - 8, BOLME_Y + 10) for px, pz in KAFA_VIDA])
     k = Un(k, I(cep, ic + 0.5), burun, I(Un(*goz), dis), kam, I(kule, dis))
     kes = []
+    for gx, gz in GOZ:   # ekranın altındaki pinli dil + soket için 25 x 20 dikdörtgen boşluk (yüz duvarı kapalı kalır)
+        kes.append(box(x, y, z, gx - 12.5, gx + 12.5, YUZ_Y + DUVAR, YUZ_Y + DUVAR + 25, gz - 34, gz - 14))
     for gx, gz in GOZ:
         kes.append(cyl(x, y, z, "y", (gx, gz), EKRAN_PENCERE / 2, YUZ_Y - 5, YUZ_Y + DUVAR + 0.01))
         kes += [cyl(x, y, z, "y", v, M3_PILOT, YUZ_Y + DUVAR - 0.5, YUZ_Y + DUVAR + EKRAN_KALINLIK + 0.1) for v in goz_vidalar(gx, gz)]
