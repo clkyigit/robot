@@ -84,6 +84,8 @@ KAFA_VIDA = [(-48.0, 66.0), (48.0, 66.0), (-48.0, -6.0), (48.0, -6.0)]
 TILT = 30.0
 M2_PILOT = 1.0                           # Pi vidası (ölçüldü Ø2.2–2.4) doğrudan plastiğe: Ø2.0 kılavuz
 M3_PILOT = 1.2                           # M3 vida (ölçüldü Ø2.8) doğrudan plastiğe: Ø2.4 kılavuz
+import robot_v4 as _v4  # noqa: E402
+_v4.M3_PILOT = M3_PILOT                  # v4'ten gelen korna da aynı kılavuzu kullansın
 GOZ_BAR = (25.0, 3.0, 8.0)               # göz tutucu: vida aralığı yarısı, kalınlık, en
 def goz_vidalar(gx, gz):                 # tutucu çapraz durur (köşelere ve kameraya değmesin)
     d = GOZ_BAR[0] / math.sqrt(2) * (1 if gx > 0 else -1)
