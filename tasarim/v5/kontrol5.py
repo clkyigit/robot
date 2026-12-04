@@ -25,7 +25,7 @@ dummies = {
     "USB-C fişi": lambda x, y, z: box(x, y, z, PI_USBC_X - 5.5, PI_USBC_X + 5.5, PI_Y - 1, PI_Y + 22, PI_Z + 1.6, PI_Z + 8),
     "HAT kartı": lambda x, y, z: box(x, y, z, HAT_X, HAT_X + 1.6, -HAT_W / 2, HAT_W / 2, HAT_Z0, HAT_Z0 + HAT_H),
     "HAT bileşen": lambda x, y, z: box(x, y, z, HAT_X - HAT_BILESEN, HAT_X, -HAT_W / 2 + 3, HAT_W / 2 - 3, HAT_Z0 + 1, HAT_Z0 + HAT_H - 1),
-    "servo kartı": lambda x, y, z: box(x, y, z, BUS_KART[0], BUS_KART[1], BUS_Y[0] - 10, BUS_Y[0], BUS_KART[2], BUS_KART[3]),
+    "servo kartı": lambda x, y, z: box(x, y, z, BUS_KART[0], BUS_KART[1], BUS_Y[0] - BUS_T, BUS_Y[0], BUS_KART[2], BUS_KART[3]),
     "DC jak": lambda x, y, z: cyl(x, y, z, "y", (DC_X, DC_Z), 6, GD / 2 - DUVAR - 15, GD / 2 - DUVAR - 0.1),
     "pan servo": lambda x, y, z: box(x, y, z, x0, x1, y0, y1, z0, z1),
     "pan korna": lambda x, y, z: cyl(x, y, z, "z", (0, 0), KORNA_D / 2, z1, KORNA_UST),

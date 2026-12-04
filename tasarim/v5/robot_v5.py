@@ -50,9 +50,10 @@ PI_USBC_X = PI_X1 - 11.2
 PI_YIGIN = 26.0                          # ÖLÇ: kart + soğutucu + GPIO jumper
 GPIO_X = (PI_X1 - 58.5, PI_X1 - 6.5)
 HAT_X, HAT_Z0, HAT_H, HAT_W, HAT_BILESEN = 34.0, 11.0, 65.0, 56.5, 5.0
-BUS_Y = (44.0, 47.0)                     # servo kartı duvarı (arka)
-BUS_KART = (-36, 4, 8, 40)              # ÖLÇ: Bus Servo Adapter (A)
-DC_X, DC_Z = 32.0, 42.0                  # 12 V jak: arka yüz
+BUS_Y = (46.5, 49.5)                     # servo kartı duvarı (arka)
+BUS_KART = (-34.5, 30.5, 20.0, 77.5)     # ölçüldü: servo kartı 65 en x 57.5 boy x 17 kalınlık; USB-C fişinin üstünde
+BUS_T = 17.0
+DC_X, DC_Z = 34.0, 12.0                  # 12 V jak: arka yüz, sağ-alt (servo kartının altında)
 G_UST = HAT_Z0 + HAT_H + 2.0             # 78
 K_T = 4.0
 K_UST = G_UST + K_T                      # 82
@@ -81,7 +82,8 @@ KAM_KART_Y = YUZ_Y + 7.0
 BOLME_Y = -18.0                          # ön/arka kabuk
 KAFA_VIDA = [(-48.0, 66.0), (48.0, 66.0), (-48.0, -6.0), (48.0, -6.0)]
 TILT = 30.0
-M2_PILOT = 0.85                          # M2 vida doğrudan plastiğe (Ø1.7)
+M2_PILOT = 1.0                           # Pi vidası (ölçüldü Ø2.2–2.4) doğrudan plastiğe: Ø2.0 kılavuz
+M3_PILOT = 1.2                           # M3 vida (ölçüldü Ø2.8) doğrudan plastiğe: Ø2.4 kılavuz
 GOZ_BAR = (25.0, 3.0, 8.0)               # göz tutucu: vida aralığı yarısı, kalınlık, en
 def goz_vidalar(gx, gz):                 # tutucu çapraz durur (köşelere ve kameraya değmesin)
     d = GOZ_BAR[0] / math.sqrt(2) * (1 if gx > 0 else -1)
@@ -134,12 +136,13 @@ def alt_plaka(x, y, z):
              box(x, y, z, hx0 - 3, hx1 + 3, -(HAT_W / 2 + 3.2), -(HAT_W / 2 - 2.0), PLAKA_T - 0.01, HAT_Z0 + HAT_H - 8))
     ray = D(ray, box(x, y, z, hx0, hx1, -(HAT_W / 2 + 0.6), HAT_W / 2 + 0.6, HAT_Z0, 200))
     by0, by1 = BUS_Y
-    bus = box(x, y, z, BUS_KART[0] - 4, BUS_KART[1] + 4, by0, by1, PLAKA_T - 0.01, BUS_KART[3] + 4)
-    for zz in (BUS_KART[2] + 6, BUS_KART[3] - 6):
-        for xx in (BUS_KART[0] + 6, BUS_KART[1] - 6):
-            bus = D(bus, box(x, y, z, xx - 2, xx + 2, by0 - 1, by1 + 1, zz - 1.5, zz + 1.5))
-    bus = U(bus, Un(*[box(x, y, z, xx - 1.5, xx + 1.5, by1 - 0.01, by1 + 4, PLAKA_T - 0.01, BUS_KART[3] - 4)
-                      for xx in (BUS_KART[0] - 2, BUS_KART[1] + 2)]))
+    bus = box(x, y, z, BUS_KART[0] - 4, DC_X - 7, by0, by1, PLAKA_T - 0.01, BUS_KART[3])   # sağda DC jaka yer
+    bus = D(bus, box(x, y, z, PI_USBC_X - 8, PI_USBC_X + 8, by0 - 1, by1 + 1, PLAKA_T, BUS_KART[2] - 1))   # USB-C kablosu geçer
+    for zz in (BUS_KART[2] + 8, (BUS_KART[2] + BUS_KART[3]) / 2, BUS_KART[3] - 8):
+        for xx in (BUS_KART[0] + 4, DC_X - 11):
+            bus = D(bus, box(x, y, z, xx - 2, xx + 2, by0 - 1, by1 + 1, zz - 1.5, zz + 1.5))    # cırt/zip yuvaları
+    bus = U(bus, Un(*[box(x, y, z, xx - 1.5, xx + 1.5, by1 - 0.01, by1 + 2, PLAKA_T - 0.01, BUS_KART[3] - 6)
+                      for xx in (BUS_KART[0] - 2, DC_X - 8.5)]))                                   # arka kaburgalar
     p = Un(p, ayak, ray, bus)
     p = I(p, ic)
     kes = [cyl(x, y, z, "z", (px, py), M2_PILOT, PLAKA_T - 2, PI_Z + 1) for px, py in PI_DELIK]   # M2 üstten, ayağa diş açar
@@ -316,7 +319,7 @@ def flip_z(v, top):
 HEAD_B = ((-HW - 1, HW + 1), (-HD - 1, BOLME_Y + DUDAK_H + 0.5), (HZ0 - 1, HZ1 + 1))
 PARTS = {
     "govde":     (govde, ((-GW / 2 - 1, GW / 2 + 1), (-GD / 2 - 1, GD / 2 + 1), (-0.5, G_UST + 0.5)), lambda v: flip_z(v, G_UST)),
-    "alt_plaka": (alt_plaka, ((-GW / 2, GW / 2), (-GD / 2, GD / 2), (-0.5, HAT_Z0 + HAT_H)), lambda v: v),
+    "alt_plaka": (alt_plaka, ((-GW / 2, GW / 2), (-GD / 2, GD / 2), (-0.5, BUS_KART[3] + 0.5)), lambda v: v),
     "kapak":     (kapak, ((-GW / 2 - 1, GW / 2 + 1), (-GD / 2 - 1, GD / 2 + 1), (G_UST - SV_H - 10, K_UST + 0.5)), lambda v: flip_z(v, K_UST)),
     "kelepce":   (kelepce, ((-6, 6), (-24, 24), (-0.5, 4)), lambda v: v),
     "boyun":     (boyun, ((-GOBEK - 1, KOL_IC + KOL_T + 1), (-TABLA_R - 1, TABLA_R + 1), (BOYUN_Z0 - 0.5, AX + 16)), lambda v: v - np.array([0, 0, BOYUN_Z0])),

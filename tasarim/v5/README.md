@@ -20,7 +20,7 @@
 
 ## Yerleşim
 - Gövde: Pi yatay (USB/Ethernet sol yüzde, düz duvara dayalı), M.2 HAT sağda dik (kızak), servo kartı arkada.
-  Ön: GPIO penceresi (altta). Arka: USB-C, 12 V jak (servo beslemesi dışarıdan). Sağ: SD yarığı + havalandırma.
+  Ön: GPIO penceresi (altta). Arka: USB-C, sağ-altta 12 V jak (servo beslemesi dışarıdan). Sağ: SD yarığı + havalandırma.
   Mikrofon ve hoparlör dışarıda, USB'den (sol yüz).
 - Pan servo kapağın altında asılı (gövdesi sola uzanır). Boyun: kısa çatal, kulakları kafanın altındaki yarıktan girer.
 - Kafa: iki ekran (göz, merkezler ±27 mm), kamera aralarının altında (soket aşağı). Tilt servo kafanın içinde.
@@ -28,10 +28,10 @@
   geçer; içeride segmanla kilitlenir. Rulmandan vida geçmez.
 - Kablolar: kafanın alt yarığı → boyun tablasındaki arka delik → kapaktaki yay yarık → gövde.
 
-## Vidalar (hepsi M3, insert yok, delikler Ø2.8)
+## Vidalar (insert yok; M3 ölçüldü Ø2.8 → kılavuz delik Ø2.4)
 4 × M3×8 havşa (alt plaka), 4 × M3×8 (kapak), 2 × M3×10 (kelepçe), 4 × M3×16 (kafa kabukları), 8 × M3×8 (korna → boyun),
 2 × M3×6 (korna merkez), 4 × M3×8 (göz tutucular).
-M2 yalnız iki yerde: Pi 4 × M2×8 (üstten, ayaklara diş açar), kamera 4 × M2×10 + somun (v4'teki gibi).
+Pi: 4 vida (ölçüldü Ø2.2–2.4, kılavuz Ø2.0), üstten ayaklara diş açar, kamera 4 × M2×10 + somun (v4'teki gibi).
 
 ## Montaj
 1. Pi alt plakaya (üstten 4 × M2), HAT kızağa, servo kartı arka duvara. Plakayı gövdeye 4 × M3.
