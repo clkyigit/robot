@@ -36,7 +36,7 @@ def tutucu(x, y, z):
         for sx in (-1, 1):
             for sy in (-1, 1):
                 cx, cy = cxf + sx * FAN_DELIK, cyf + sy * FAN_DELIK
-                kes.append(cyl(x, y, z, "z", (cx, cy), 1.2, Z0 - 1, Z1 + 1))    # M3 (ölçüldü Ø2.8) doğrudan plastiğe: Ø2.4 kılavuz
+                kes.append(cyl(x, y, z, "z", (cx, cy), 1.05, Z0 - 1, Z1 + 1))   # M3 kılavuz Ø2.1 (Ø2.4 geniş geldi)
     return D(p, Un(*kes))
 
 if __name__ == "__main__":
