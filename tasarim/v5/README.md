@@ -15,6 +15,7 @@
 | mil_burcu | turuncu | flanş tablada, %100 dolgu | |
 | segman | — | düz, %100 dolgu | |
 | goz_tutucu × 2 | — | düz | ekranı arkadan tutar, 2 × M3×8 |
+| fan_cerceve | — | üst yüz tablada | iki 25 mm fan, 8 delik (Ø2.0 kılavuz), alt plakaya 2 ayak (alttan M3×10) |
 | kafa_on | beyaz | yüz tablada | iki göz + kamera, geçme dudağı |
 | kafa_arka | beyaz | arka yüz tablada | tilt servo cebi, alt yarık |
 

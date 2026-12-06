@@ -82,6 +82,12 @@ KAM_KART_Y = YUZ_Y + 7.0
 BOLME_Y = -18.0                          # ön/arka kabuk
 KAFA_VIDA = [(-48.0, 66.0), (48.0, 66.0), (-48.0, -6.0), (48.0, -6.0)]
 TILT = 30.0
+# İkili fan çerçevesi: alt plakaya iki ayakla (alttan M3), Pi'nin üstünde, SoC civarı
+FAN_Y = 2.0                              # fanların y merkezi
+FAN_XS = (-17.5, 7.5)                    # iki fanın x merkezi (dip dibe, 25 mm)
+FAN_Z0, FAN_T = PI_Z + 1.6 + 15.0, 4.0   # çerçeve alt yüzü, kalınlık
+FAN_DELIK_YARI, FAN_PILOT = 10.0, 1.0    # fan delikleri 20 mm aralık, Ø2.0 kılavuz (dar)
+FAN_AYAK = [(-48.0, -34.0), (24.0, -34.0)]   # ayaklar ön tarafta (GPIO önünde değil, yanlarında)
 M2_PILOT = 1.0                           # Pi vidası (ölçüldü Ø2.2–2.4) doğrudan plastiğe: Ø2.0 kılavuz
 M3_PILOT = 1.05                          # M3 (Ø2.8) kılavuz: Ø2.4 baskıda geniş geldi → Ø2.1
 import robot_v4 as _v4  # noqa: E402
@@ -149,6 +155,8 @@ def alt_plaka(x, y, z):
     p = I(p, ic)
     kes = [cyl(x, y, z, "z", (px, py), M2_PILOT, PLAKA_T - 2, PI_Z + 1) for px, py in PI_DELIK]   # M2 üstten, ayağa diş açar
     for cx, cy in KOSE:
+        kes += [cyl(x, y, z, "z", (cx, cy), 1.7, -1, PLAKA_T + 1), cyl(x, y, z, "z", (cx, cy), 3.3, -0.01, 1.6, 1.7)]
+    for cx, cy in FAN_AYAK:     # fan çerçevesi ayakları: M3 alttan
         kes += [cyl(x, y, z, "z", (cx, cy), 1.7, -1, PLAKA_T + 1), cyl(x, y, z, "z", (cx, cy), 3.3, -0.01, 1.6, 1.7)]
     for i in range(6):
         kes.append(box(x, y, z, PI_X0 + 12, PI_X1 - 12, -20 + i * 7, -17 + i * 7, -1, PLAKA_T + 1))
@@ -313,6 +321,28 @@ def goz_tutucu(x, y, z):  # 2 adet: ekranın arkasına yatar, iki ucundan M3×8 
                      for s_ in (-1, 1)]))
 
 
+def fan_cerceve(x, y, z):
+    z0, z1 = FAN_Z0, FAN_Z0 + FAN_T
+    fx0, fx1 = FAN_XS[0] - 13.5, FAN_XS[1] + 13.5
+    fy0, fy1 = FAN_Y - 13.5, FAN_Y + 13.5
+    ax0, ax1 = FAN_AYAK[0][0], FAN_AYAK[1][0]
+    ay = FAN_AYAK[0][1]
+    p = Un(box(x, y, z, fx0, fx1, fy0, fy1, z0, z1),                                   # fan çerçevesi
+           box(x, y, z, ax0 - 4, ax1 + 4, ay - 4, ay + 4, z0, z1),                      # ön çubuk
+           box(x, y, z, GPIO_X[0] - 6.5, GPIO_X[0] - 1.5, ay, fy0 + 6, z0, z1),         # kollar: GPIO jumperlarının yanından
+           box(x, y, z, GPIO_X[1] + 1.5, GPIO_X[1] + 6.5, ay, fy0 + 6, z0, z1),
+           box(x, y, z, GPIO_X[0] - 6.5, fx0 + 0.01, fy0, fy0 + 6, z0, z1),            # kolları çerçeveye bağlar
+           box(x, y, z, fx1 - 0.01, GPIO_X[1] + 6.5, fy0, fy0 + 6, z0, z1),
+           *[cyl(x, y, z, "z", a, 4.0, PLAKA_T, z1) for a in FAN_AYAK])               # ayaklar
+    kes = [cyl(x, y, z, "z", a, M3_PILOT, PLAKA_T - 1, PLAKA_T + 10) for a in FAN_AYAK]
+    for cx in FAN_XS:
+        kes.append(cyl(x, y, z, "z", (cx, FAN_Y), 9.5, z0 - 1, z1 + 1))                # hava deliği
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                kes.append(cyl(x, y, z, "z", (cx + sx * FAN_DELIK_YARI, FAN_Y + sy * FAN_DELIK_YARI), FAN_PILOT, z0 - 1, z1 + 1))
+    return D(p, Un(*kes))
+
+
 # ================= Üretim =================
 def flip_z(v, top):
     return np.stack([v[:, 0], -v[:, 1], top - v[:, 2]], 1)
@@ -328,6 +358,8 @@ PARTS = {
     "korna":     (korna, ((-11, 11), (-11, 11), (-0.5, KORNA_T + 0.5)), lambda v: v),
     "mil_burcu": (mil_burcu, ((-8, 8), (-8, 8), (-0.5, 50)), lambda v: v),
     "segman":    (segman, ((-7, 7), (-11, 11), (-0.5, 2.5)), lambda v: v),
+    "fan_cerceve": (fan_cerceve, ((-53, 29), (-39, 17), (PLAKA_T - 0.5, FAN_Z0 + FAN_T + 0.5)),
+                    lambda v: np.stack([v[:, 0], -v[:, 1], (FAN_Z0 + FAN_T) - v[:, 2]], 1)),
     "goz_tutucu": (goz_tutucu, ((-30, 30), (-5, 5), (-0.5, GOZ_BAR[1] + 0.5)), lambda v: v),
     "kafa_on":   (kafa_on, HEAD_B, lambda v: to_bed(rot_x(v, 90))),
     "kafa_arka": (kafa_arka, ((-HW - 1, HW + 1), (BOLME_Y - 0.5, HD + 1), (HZ0 - 1, HZ1 + 1)), lambda v: to_bed(rot_x(v, -90))),

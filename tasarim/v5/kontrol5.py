@@ -20,7 +20,9 @@ tx0, tx1, ty0, ty1, tz0, tz1 = tilt_servo_kutu()
 H = lambda f: (lambda x, y, z: f(x, y, z - AX))
 dummies = {
     "Pi kartı": lambda x, y, z: D(box(x, y, z, PI_X0, PI_X1, -PI_Y, PI_Y, PI_Z, PI_Z + 1.6), Un(*[cyl(x, y, z, "z", d, 1.35, 0, 30) for d in PI_DELIK])),
-    "Pi üst": lambda x, y, z: box(x, y, z, PI_X0 + 18, PI_X1 - 7, -PI_Y + 7, PI_Y - 7, PI_Z + 1.6, PI_Z + PI_YIGIN),
+    "Pi üst": lambda x, y, z: box(x, y, z, PI_X0 + 18, PI_X1 - 7, -PI_Y + 7, PI_Y - 7, PI_Z + 1.6, FAN_Z0 - 0.5),
+    "GPIO jumper": lambda x, y, z: box(x, y, z, GPIO_X[0], GPIO_X[1], -PI_Y, -PI_Y + 6, PI_Z + 1.6, PI_Z + 1.6 + 24),
+    "fanlar": lambda x, y, z: Un(*[box(x, y, z, cx - 12.5, cx + 12.5, FAN_Y - 12.5, FAN_Y + 12.5, FAN_Z0 + FAN_T, FAN_Z0 + FAN_T + 7) for cx in FAN_XS]),
     "USB/Eth": lambda x, y, z: box(x, y, z, PI_X0 - 2.5, PI_X0 + 20, -PI_Y + 1, PI_Y - 1, PI_Z + 1.6, PI_Z + 15),
     "USB-C fişi": lambda x, y, z: box(x, y, z, PI_USBC_X - 5.5, PI_USBC_X + 5.5, PI_Y - 1, PI_Y + 22, PI_Z + 1.6, PI_Z + 8),
     "HAT kartı": lambda x, y, z: box(x, y, z, HAT_X, HAT_X + 1.6, -HAT_W / 2, HAT_W / 2, HAT_Z0, HAT_Z0 + HAT_H),
@@ -45,7 +47,7 @@ dummies = {
 }
 gb = grid(-63, 63, -55, 55, -1, K_UST + 2)
 gk = grid(-66, 66, -48, 48, AX + HZ0 - 2, AX + HZ1 + 2)
-alt = {"govde": govde, "alt_plaka": alt_plaka, "kapak": kapak, "boyun": boyun}
+alt = {"govde": govde, "alt_plaka": alt_plaka, "kapak": kapak, "boyun": boyun, "fan_cerceve": fan_cerceve}
 print("Bileşen -> parça:")
 bad = 0
 for n, f in dummies.items():
@@ -58,7 +60,7 @@ for n, f in dummies.items():
 print("  temiz" if not bad else f"  {bad} çakışma")
 print("Parça-parça:")
 g = grid(-63, 63, -55, 55, -1, AX + 20)
-for a, b in (("govde", "alt_plaka"), ("govde", "kapak"), ("kapak", "boyun"), ("alt_plaka", "kapak")):
+for a, b in (("govde", "alt_plaka"), ("govde", "kapak"), ("kapak", "boyun"), ("alt_plaka", "kapak"), ("fan_cerceve", "alt_plaka"), ("fan_cerceve", "govde"), ("fan_cerceve", "kapak")):
     print(f"  {a} ∩ {b}: {ov(alt[a], alt[b], g, 0):.1f}")
 print("Kafa eğimi -> boyun / kapak:")
 g = grid(-66, 66, -60, 60, G_UST - 2, AX + HZ1 + 2)
