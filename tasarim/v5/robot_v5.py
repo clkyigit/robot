@@ -86,7 +86,7 @@ TILT = 30.0
 FAN_Y = 2.0                              # fanların y merkezi
 FAN_XS = (-17.5, 7.5)                    # iki fanın x merkezi (dip dibe, 25 mm)
 FAN_Z0, FAN_T = PI_Z + 1.6 + 15.0, 4.0   # çerçeve alt yüzü, kalınlık
-FAN_DELIK_YARI, FAN_PILOT = 10.0, 1.0    # fan delikleri 20 mm aralık, Ø2.0 kılavuz (dar)
+FAN_DELIK_YARI, FAN_PILOT = 10.0, 0.9    # fan delikleri 20 mm aralık, Ø1.8 kılavuz (Ø2.0 geniş geldi)
 FAN_AYAK = [(-48.0, -34.0), (24.0, -34.0)]   # ayaklar ön tarafta (GPIO önünde değil, yanlarında)
 M2_PILOT = 1.0                           # Pi vidası (ölçüldü Ø2.2–2.4) doğrudan plastiğe: Ø2.0 kılavuz
 M3_PILOT = 1.05                          # M3 (Ø2.8) kılavuz: Ø2.4 baskıda geniş geldi → Ø2.1
@@ -334,7 +334,7 @@ def fan_cerceve(x, y, z):
            box(x, y, z, GPIO_X[0] - 6.5, fx0 + 0.01, fy0, fy0 + 6, z0, z1),            # kolları çerçeveye bağlar
            box(x, y, z, fx1 - 0.01, GPIO_X[1] + 6.5, fy0, fy0 + 6, z0, z1),
            *[cyl(x, y, z, "z", a, 4.0, PLAKA_T, z1) for a in FAN_AYAK])               # ayaklar
-    kes = [cyl(x, y, z, "z", a, M3_PILOT, PLAKA_T - 1, PLAKA_T + 10) for a in FAN_AYAK]
+    kes = [cyl(x, y, z, "z", a, FAN_PILOT, PLAKA_T - 1, PLAKA_T + 10) for a in FAN_AYAK]   # ayaklar da Ø1.8
     for cx in FAN_XS:
         kes.append(cyl(x, y, z, "z", (cx, FAN_Y), 9.5, z0 - 1, z1 + 1))                # hava deliği
         for sx in (-1, 1):
