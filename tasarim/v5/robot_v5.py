@@ -86,12 +86,14 @@ TILT = 30.0
 FAN_Y = 2.0                              # fanların y merkezi
 FAN_XS = (-17.5, 7.5)                    # iki fanın x merkezi (dip dibe, 25 mm)
 FAN_Z0, FAN_T = PI_Z + 1.6 + 15.0, 4.0   # çerçeve alt yüzü, kalınlık
-FAN_DELIK_YARI, FAN_PILOT = 10.0, 0.9    # fan delikleri 20 mm aralık, Ø1.8 kılavuz (Ø2.0 geniş geldi)
+FAN_DELIK_YARI, FAN_PILOT = 10.0, 0.8    # fan delikleri 20 mm aralık, Ø1.6 kılavuz (vida uyum testi)
 FAN_AYAK = [(-48.0, -34.0), (24.0, -34.0)]   # ayaklar ön tarafta (GPIO önünde değil, yanlarında)
-M2_PILOT = 1.0                           # Pi vidası (ölçüldü Ø2.2–2.4) doğrudan plastiğe: Ø2.0 kılavuz
-M3_PILOT = 1.05                          # M3 (Ø2.8) kılavuz: Ø2.4 baskıda geniş geldi → Ø2.1
+M2_PILOT = 0.7                           # Pi vidası kılavuz Ø1.4 (testte Ø1.5'e M3 bile tuttu)
+M3_PILOT = 0.8                           # M3 (Ø2.8) kılavuz Ø1.6 (vida uyum testi, 1. sıra 1. kule)
+M3_GECIS = 1.3                           # M3 geçiş Ø2.6 (testte Ø2.9 bile geniş geldi)
 import robot_v4 as _v4  # noqa: E402
 _v4.M3_PILOT = M3_PILOT                  # v4'ten gelen korna da aynı kılavuzu kullansın
+_v4.SPLINE_D = 5.4                       # korna mil yuvası: delikler geniş basıldığı için 5.7 → 5.4
 GOZ_BAR = (25.0, 3.0, 8.0)               # göz tutucu: vida aralığı yarısı, kalınlık, en
 def goz_vidalar(gx, gz):                 # tutucu çapraz durur (köşelere ve kameraya değmesin)
     d = GOZ_BAR[0] / math.sqrt(2) * (1 if gx > 0 else -1)
@@ -155,9 +157,9 @@ def alt_plaka(x, y, z):
     p = I(p, ic)
     kes = [cyl(x, y, z, "z", (px, py), M2_PILOT, PLAKA_T - 2, PI_Z + 1) for px, py in PI_DELIK]   # M2 üstten, ayağa diş açar
     for cx, cy in KOSE:
-        kes += [cyl(x, y, z, "z", (cx, cy), 1.7, -1, PLAKA_T + 1), cyl(x, y, z, "z", (cx, cy), 3.3, -0.01, 1.6, 1.7)]
+        kes += [cyl(x, y, z, "z", (cx, cy), M3_GECIS, -1, PLAKA_T + 1), cyl(x, y, z, "z", (cx, cy), 3.3, -0.01, 1.6, M3_GECIS)]
     for cx, cy in FAN_AYAK:     # fan çerçevesi ayakları: M3 alttan
-        kes += [cyl(x, y, z, "z", (cx, cy), 1.7, -1, PLAKA_T + 1), cyl(x, y, z, "z", (cx, cy), 3.3, -0.01, 1.6, 1.7)]
+        kes += [cyl(x, y, z, "z", (cx, cy), M3_GECIS, -1, PLAKA_T + 1), cyl(x, y, z, "z", (cx, cy), 3.3, -0.01, 1.6, M3_GECIS)]
     for i in range(6):
         kes.append(box(x, y, z, PI_X0 + 12, PI_X1 - 12, -20 + i * 7, -17 + i * 7, -1, PLAKA_T + 1))
     for fx, fy in ((-40, -32), (40, -32), (-40, 32), (40, 32)):
@@ -189,14 +191,14 @@ def kapak(x, y, z):
     k = U(k, kafes)
     kes = [cyl(x, y, z, "z", (0, 0), 11.5, G_UST - 1, K_UST + 1), yay_yarik(x, y, z)]
     for cx, cy in KOSE:
-        kes += [cyl(x, y, z, "z", (cx, cy), 1.7, G_UST - 1, K_UST + 1), cyl(x, y, z, "z", (cx, cy), 1.7, K_UST - 1.7, K_UST + 0.01, 3.4)]
+        kes += [cyl(x, y, z, "z", (cx, cy), M3_GECIS, G_UST - 1, K_UST + 1), cyl(x, y, z, "z", (cx, cy), M3_GECIS, K_UST - 1.7, K_UST + 0.01, 3.4)]
     return D(k, Un(*kes))
 
 
 def kelepce(x, y, z):
     p = box(x, y, z, -5, 5, -23, 23, 0, 3.5)
     for s in (-1, 1):
-        p = D(p, cyl(x, y, z, "z", (0, s * 18.5), 1.7, -1, 5))
+        p = D(p, cyl(x, y, z, "z", (0, s * 18.5), M3_GECIS, -1, 5))
     return p
 
 
@@ -218,13 +220,13 @@ def boyun(x, y, z):
     for i in range(4):
         a = math.radians(45 + 90 * i)
         cx, cy = KORNA_DELIK_C / 2 * math.cos(a), KORNA_DELIK_C / 2 * math.sin(a)
-        kes += [cyl(x, y, z, "z", (cx, cy), KORNA_VIDA / 2, z0 - 1, z1 + 1), cyl(x, y, z, "z", (cx, cy), 3.0, z1 - 2, z1 + 1)]
+        kes += [cyl(x, y, z, "z", (cx, cy), M3_GECIS, z0 - 1, z1 + 1), cyl(x, y, z, "z", (cx, cy), 3.0, z1 - 2, z1 + 1)]
     # sağ kulak: tilt kornası (vidalar kulağın dış yüzünden)
     kes.append(cyl(x, y, z, "x", (0, AX), 4.0, KOL_IC - 1, KOL_IC + KOL_T + 1))
     for i in range(4):
         a = math.radians(45 + 90 * i)
         cy, cz = KORNA_DELIK_C / 2 * math.cos(a), AX + KORNA_DELIK_C / 2 * math.sin(a)
-        kes += [cyl(x, y, z, "x", (cy, cz), KORNA_VIDA / 2, KOL_IC - 1, KOL_IC + KOL_T + 1),
+        kes += [cyl(x, y, z, "x", (cy, cz), M3_GECIS, KOL_IC - 1, KOL_IC + KOL_T + 1),
                 cyl(x, y, z, "x", (cy, cz), 3.0, KOL_IC + KOL_T - 2, KOL_IC + KOL_T + 1)]
     # sol göbek: 2 x 608 İÇ taraftan bastırılır, dışta 2 mm omuz
     kes += [cyl(x, y, z, "x", (0, AX), R608[1] / 2 + 0.05, -GOBEK + 2, -KOL_IC + 1),
@@ -274,7 +276,7 @@ def kafa(x, y, z):
     kes.append(box(x, y, z, -GOBEK - 2.5, KOL_IC + KOL_T + 2.5, -27, 27, HZ0 - 5, HZ0 + DUVAR + 0.5))   # alt yarık
     for px, pz in KAFA_VIDA:
         kes += [cyl(x, y, z, "y", (px, pz), M3_PILOT, BOLME_Y - 7.5, BOLME_Y),
-                cyl(x, y, z, "y", (px, pz), 1.7, BOLME_Y - 0.1, BOLME_Y + 10.1),
+                cyl(x, y, z, "y", (px, pz), M3_GECIS, BOLME_Y - 0.1, BOLME_Y + 10.1),
                 cyl(x, y, z, "y", (px, pz), 3.3, BOLME_Y + 10, 80)]
     return D(k, Un(*kes))
 
@@ -317,7 +319,7 @@ def segman(x, y, z):      # iç bileziğe basar: dış çap 11.5 (608 iç bilezi
 def goz_tutucu(x, y, z):  # 2 adet: ekranın arkasına yatar, iki ucundan M3×8 ile vidalanır
     a, t, w = GOZ_BAR
     p = U(box(x, y, z, -a, a, -w / 2, w / 2, 0, t), Un(*[cyl(x, y, z, "z", (s_ * a, 0), 4.0, 0, t) for s_ in (-1, 1)]))
-    return D(p, Un(*[U(cyl(x, y, z, "z", (s_ * a, 0), 1.7, -1, t + 1), cyl(x, y, z, "z", (s_ * a, 0), 3.0, t - 1.6, t + 1))
+    return D(p, Un(*[U(cyl(x, y, z, "z", (s_ * a, 0), M3_GECIS, -1, t + 1), cyl(x, y, z, "z", (s_ * a, 0), 3.0, t - 1.6, t + 1))
                      for s_ in (-1, 1)]))
 
 
