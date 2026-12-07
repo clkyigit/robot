@@ -371,7 +371,7 @@ PARTS = {
     "alt_plaka": (alt_plaka, ((-GW / 2, GW / 2), (-GD / 2, GD / 2), (-0.5, BUS_KART[3] + 0.5)), lambda v: v),
     "kapak":     (kapak, ((-GW / 2 - 1, GW / 2 + 1), (-GD / 2 - 1, GD / 2 + 1), (G_UST - SV_H - 10, K_UST + 0.5)), lambda v: flip_z(v, K_UST)),
     "kelepce":   (kelepce, ((-6, 6), (-24, 24), (-0.5, 4)), lambda v: v),
-    "boyun":     (boyun, ((-GOBEK - 1, KOL_IC + KOL_T + 1), (-TABLA_R - 1, TABLA_R + 1), (BOYUN_Z0 - 0.5, AX + 16)), lambda v: v - np.array([0, 0, BOYUN_Z0])),
+    "boyun":     (boyun, ((-TABLA_R - 1, TABLA_R + 1), (-TABLA_R - 1, TABLA_R + 1), (BOYUN_Z0 - 0.5, AX + 16)), lambda v: v - np.array([0, 0, BOYUN_Z0])),
     "korna":     (korna, ((-11, 11), (-11, 11), (-0.5, KORNA_T + 0.5)), lambda v: v),
     "mil_burcu": (mil_burcu, ((-8, 8), (-8, 8), (-0.5, 50)), lambda v: v),
     "segman":    (segman, ((-7, 7), (-11, 11), (-0.5, 2.5)), lambda v: v),
