@@ -80,7 +80,7 @@ KAM_Z = 6.0                              # kamera lens merkezi (z); soket AŞAĞ
 YUZ_Y = -HD                              # yüz düzlemi
 KAM_KART_Y = YUZ_Y + 7.0
 BOLME_Y = -18.0                          # ön/arka kabuk
-KAFA_VIDA = [(-48.0, 66.0), (48.0, 66.0), (-48.0, -6.0), (48.0, -6.0)]
+KAFA_VIDA = [(-57.0, 64.0), (57.0, 64.0), (-57.0, -14.0), (57.0, -14.0)]   # yan duvara yapışık (havada kalmasın)
 TILT = 30.0
 # İkili fan çerçevesi: alt plakaya iki ayakla (alttan M3), Pi'nin üstünde, SoC civarı
 FAN_Y = 2.0                              # fanların y merkezi
@@ -120,10 +120,10 @@ def govde(x, y, z):
     dis = I(I(alt, -z), z - G_UST)
     sol = D(dis, I(I(d2i, -1 - z), z - G_UST - 1))
     for cx, cy in KOSE:     # alt (plaka) ve üst (kapak) vida kuleleri, köşede duvara kaynaşık
-        kule = U(cyl(x, y, z, "z", (cx, cy), 4.5, PLAKA_T, PLAKA_T + 8),
-                 cyl(x, y, z, "z", (cx, cy), 4.5, PLAKA_T + 8, PLAKA_T + 14, 0.5))
-        kule = U(kule, U(cyl(x, y, z, "z", (cx, cy), 4.5, G_UST - 8, G_UST),
-                         cyl(x, y, z, "z", (cx, cy), 0.5, G_UST - 14, G_UST - 8, 4.5)))
+        kule = U(cyl(x, y, z, "z", (cx, cy), 5.5, PLAKA_T, PLAKA_T + 8),               # r5.5: köşe duvarına kaynaşır
+                 cyl(x, y, z, "z", (cx, cy), 5.5, PLAKA_T + 8, PLAKA_T + 14, 0.5))
+        kule = U(kule, U(cyl(x, y, z, "z", (cx, cy), 5.5, G_UST - 8, G_UST),
+                         cyl(x, y, z, "z", (cx, cy), 0.5, G_UST - 14, G_UST - 8, 5.5)))
         kule = D(kule, cyl(x, y, z, "z", (cx, cy), M3_PILOT, PLAKA_T - 1, PLAKA_T + 7.5))
         kule = D(kule, cyl(x, y, z, "z", (cx, cy), M3_PILOT, G_UST - 7.5, G_UST + 1))
         sol = U(sol, I(kule, d2o + 0.5))
@@ -251,6 +251,9 @@ def kafa(x, y, z):
             box(x, y, z, x0 - B, x1 + B, y0 - B, y1 + B, z0 - B, z1 + B))
     cep = D(cep, box(x, y, z, -100, 100, -100, y0 - B, -100, 100))
     cep = D(cep, box(x, y, z, x1 - 0.01, 100, -12, 12, -12, 12))          # mil + korna tarafı açık
+    # servonun arkasından kafanın arka duvarına kadar dolu blok: cep havada kalmasın, baskıda tabladan yükselsin
+    cep = U(cep, box(x, y, z, x0 - B - DUVAR, x1 + B + DUVAR, y1 + B - 0.01, HD, z0 - B - DUVAR, z1 + B + DUVAR))
+    cep = D(cep, box(x, y, z, x0 + 4, x1 - 4, -8, 8, z1 - 1, z1 + B + DUVAR + 1))   # üst uçta kablo yarığı
     # sol burun: rulmanın iç bileziğine dayanır
     burun = U(cyl(x, y, z, "x", (0, 0), 5.5, -HW + 1, NOSE_X1), cyl(x, y, z, "x", (0, 0), 10.0, -HW + 1, -HW + DUVAR + 6))
     # göz yatakları + ekran vida ayakları
@@ -261,8 +264,8 @@ def kafa(x, y, z):
         r = U(r, Un(*[cyl(x, y, z, "y", v, 4.0, YUZ_Y + 1, YUZ_Y + DUVAR + EKRAN_KALINLIK) for v in goz_vidalar(gx, gz)]))
         goz.append(r)
     kam = Un(*[cyl(x, y, z, "y", (dx, KAM_Z + dz), 2.4, YUZ_Y + 1, KAM_KART_Y) for dx, dz in KAM_DELIK])
-    kule = Un(*[cyl(x, y, z, "y", (px, pz), 4.0, BOLME_Y - 8, BOLME_Y + 10) for px, pz in KAFA_VIDA])
-    k = Un(k, I(cep, ic + 0.5), burun, I(Un(*goz), dis), kam, I(kule, dis))
+    kule = Un(*[cyl(x, y, z, "y", (px, pz), 5.0, YUZ_Y + 1, HD - 1) for px, pz in KAFA_VIDA])   # ön duvardan arka duvara
+    k = Un(k, I(cep, ic - 0.5), burun, I(Un(*goz), dis), kam, I(kule, dis))
     kes = []
     for gx, gz in GOZ:   # ekranın altındaki pinli dil + soket için 25 x 20 dikdörtgen boşluk (yüz duvarı kapalı kalır)
         kes.append(box(x, y, z, gx - 12.5, gx + 12.5, YUZ_Y + DUVAR, YUZ_Y + DUVAR + 25, gz - 34, gz - 14))
@@ -273,11 +276,11 @@ def kafa(x, y, z):
     for dx, dz in KAM_DELIK:   # M2 vida yüzden, somun kartın arkasında (v4'te denendi)
         kes += [cyl(x, y, z, "y", (dx, KAM_Z + dz), 1.15, YUZ_Y - 1, KAM_KART_Y + 1),
                 cyl(x, y, z, "y", (dx, KAM_Z + dz), 2.1, YUZ_Y - 1, YUZ_Y + 1.2)]
-    kes.append(cyl(x, y, z, "x", (0, 0), BURC_D / 2 + 0.05, -HW - 2, NOSE_X1 + 1))       # burç deliği
+    kes.append(cyl(x, y, z, "x", (0, 0), 4.0, -HW - 2, NOSE_X1 + 1))                    # burç deliği Ø8.0 (delikler geniş basılıyor)
     kes.append(box(x, y, z, -GOBEK - 2.5, KOL_IC + KOL_T + 2.5, -27, 27, HZ0 - 5, HZ0 + DUVAR + 0.5))   # alt yarık
     for px, pz in KAFA_VIDA:
         kes += [cyl(x, y, z, "y", (px, pz), M3_PILOT, BOLME_Y - 7.5, BOLME_Y),
-                cyl(x, y, z, "y", (px, pz), M3_GECIS, BOLME_Y - 0.1, BOLME_Y + 10.1),
+                cyl(x, y, z, "y", (px, pz), PLAKA_GECIS, BOLME_Y - 0.1, BOLME_Y + 10.1),
                 cyl(x, y, z, "y", (px, pz), 3.3, BOLME_Y + 10, 80)]
     return D(k, Un(*kes))
 
@@ -290,7 +293,9 @@ def dudak(x, y, z):
     ic = rbox(x, y, z - zc, HW - DUVAR, HD - DUVAR, hz - DUVAR, HR - DUVAR)
     ring = D(ic + DUDAK_B, ic + DUDAK_B + DUDAK_T)
     ring = I(ring, box(x, y, z, -100, 100, BOLME_Y - 0.01, BOLME_Y + DUDAK_H, -100, 100))
-    ring = D(ring, Un(*[cyl(x, y, z, "y", (px, pz), 4.8, -100, 100) for px, pz in KAFA_VIDA]))
+    taban = I(D(ic - 0.6, ic + DUDAK_B + DUDAK_T), box(x, y, z, -100, 100, BOLME_Y - 3, BOLME_Y + 0.01, -100, 100))
+    ring = U(ring, taban)                                       # dudağın kökü kabuk duvarına kaynaşır
+    ring = D(ring, Un(*[cyl(x, y, z, "y", (px, pz), 5.8, -100, 100) for px, pz in KAFA_VIDA]))
     ring = D(ring, box(x, y, z, -GOBEK - 3, KOL_IC + KOL_T + 3, -100, 100, -100, HZ0 + 6))   # alt yarık
     return ring
 

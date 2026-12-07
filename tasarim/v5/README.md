@@ -17,7 +17,7 @@
 | goz_tutucu × 2 | — | düz | ekranı arkadan tutar, 2 × M3×8 |
 | fan_cerceve | — | üst yüz tablada | iki 25 mm fan, 8 delik (Ø2.0 kılavuz), alt plakaya 2 ayak (alttan M3×10) |
 | kafa_on | beyaz | yüz tablada | iki göz + kamera, geçme dudağı |
-| kafa_arka | beyaz | arka yüz tablada | tilt servo cebi, alt yarık |
+| kafa_arka | beyaz | arka yüz tablada, ağaç destek (yalnız tabladan) | tilt servo cebi arka duvara dolu blokla bağlı, alt yarık |
 
 ## Yerleşim
 - Gövde: Pi yatay (USB/Ethernet sol yüzde, düz duvara dayalı), M.2 HAT sağda dik (kızak), servo kartı arkada.
@@ -30,7 +30,7 @@
 - Kablolar: kafanın alt yarığı → boyun tablasındaki arka delik → kapaktaki yay yarık → gövde.
 
 ## Vidalar (insert yok; M3 ölçüldü Ø2.8 → kılavuz delik Ø2.4)
-4 × M3×8 havşa (alt plaka), 4 × M3×8 (kapak), 2 × M3×10 (kelepçe), 4 × M3×16 (kafa kabukları), 8 × M3×8 (korna → boyun),
+4 × M3×8 havşa (alt plaka), 4 × M3×8 (kapak), 2 × M3×10 (kelepçe), 4 × M3×16 (kafa kabukları; arkadan uzun tornavidayla, kuleler ön-arka duvar boyunca), 8 × M3×8 (korna → boyun),
 2 × M3×6 (korna merkez), 4 × M3×8 (göz tutucular).
 Pi: 4 vida (ölçüldü Ø2.2–2.4, kılavuz Ø2.0), üstten ayaklara diş açar, kamera 4 × M2×10 + somun (v4'teki gibi).
 
