@@ -204,6 +204,13 @@ def kelepce(x, y, z):
 
 
 # ================= BOYUN (çatal) =================
+def damla_x(x, y, z, cy, cz, r, a0, a1):
+    """x ekseni boyunca 'damla' delik: yuvarlak + üstte 45° çatı (desteksiz basılır)."""
+    yy, zz = y - cy, z - cz
+    cat = np.maximum(np.abs(yy) + (zz) - r * math.sqrt(2), -zz)       # 45° çatı üçgeni
+    return np.maximum(np.minimum(np.sqrt(yy * yy + zz * zz) - r, cat), np.maximum(a0 - x, x - a1))
+
+
 def boyun(x, y, z):
     z0, z1 = BOYUN_Z0, BOYUN_Z0 + BOYUN_T
     tabla = cyl(x, y, z, "z", (0, 0), TABLA_R, z0, z1)
@@ -211,7 +218,9 @@ def boyun(x, y, z):
              cyl(x, y, z, "x", (0, AX), KOL_W / 2, KOL_IC, KOL_IC + KOL_T),
              box(x, y, z, -KOL_IC - KOL_T, -KOL_IC, -KOL_W / 2, KOL_W / 2, z0, AX))
     gobek = cyl(x, y, z, "x", (0, AX), 15.0, -GOBEK, -KOL_IC)
-    gobek_alt = box(x, y, z, -GOBEK, -KOL_IC, -6, 6, z0, AX)            # göbeği tablaya bağlayan ayak
+    # göbek ayağı: altta dar (±7), yukarıda 45° açılıp göbeğe tam oturur (sarkma yok, kafa eğilince çarpmaz)
+    zb = AX - 15 - 8
+    gobek_alt = np.maximum(box(x, y, z, -GOBEK, -KOL_IC, -15, 15, z0, AX), np.abs(y) - 7 - np.maximum(z - zb, 0))
     ax_ = np.abs(x)
     gus = I(I(box(ax_, y, z, KOL_IC - 10, KOL_IC + 0.01, -KOL_W / 2, KOL_W / 2, z1 - 0.01, z1 + 10),
               (z - z1) + (KOL_IC - ax_) - 10), -ax_)
@@ -223,15 +232,15 @@ def boyun(x, y, z):
         cx, cy = KORNA_DELIK_C / 2 * math.cos(a), KORNA_DELIK_C / 2 * math.sin(a)
         kes += [cyl(x, y, z, "z", (cx, cy), M3_GECIS, z0 - 1, z1 + 1), cyl(x, y, z, "z", (cx, cy), 3.0, z1 - 2, z1 + 1)]
     # sağ kulak: tilt kornası (vidalar kulağın dış yüzünden)
-    kes.append(cyl(x, y, z, "x", (0, AX), 4.0, KOL_IC - 1, KOL_IC + KOL_T + 1))
+    kes.append(damla_x(x, y, z, 0, AX, 4.0, KOL_IC - 1, KOL_IC + KOL_T + 1))
     for i in range(4):
         a = math.radians(45 + 90 * i)
         cy, cz = KORNA_DELIK_C / 2 * math.cos(a), AX + KORNA_DELIK_C / 2 * math.sin(a)
         kes += [cyl(x, y, z, "x", (cy, cz), M3_GECIS, KOL_IC - 1, KOL_IC + KOL_T + 1),
                 cyl(x, y, z, "x", (cy, cz), 3.0, KOL_IC + KOL_T - 2, KOL_IC + KOL_T + 1)]
     # sol göbek: 2 x 608 İÇ taraftan bastırılır, dışta 2 mm omuz
-    kes += [cyl(x, y, z, "x", (0, AX), R608[1] / 2 + 0.05, -GOBEK + 2, -KOL_IC + 1),
-            cyl(x, y, z, "x", (0, AX), 8.0, -GOBEK - 1, -GOBEK + 2.1)]
+    kes += [damla_x(x, y, z, 0, AX, R608[1] / 2 + 0.05, -GOBEK + 2, -KOL_IC + 1),
+            damla_x(x, y, z, 0, AX, 8.0, -GOBEK - 1, -GOBEK + 2.1)]
     return D(p, Un(*kes))
 
 
