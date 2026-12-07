@@ -91,6 +91,7 @@ FAN_AYAK = [(-48.0, -34.0), (24.0, -34.0)]   # ayaklar ön tarafta (GPIO önünd
 M2_PILOT = 0.7                           # Pi vidası kılavuz Ø1.4 (testte Ø1.5'e M3 bile tuttu)
 M3_PILOT = 0.8                           # M3 (Ø2.8) kılavuz Ø1.6 (vida uyum testi, 1. sıra 1. kule)
 M3_GECIS = 1.3                           # M3 geçiş Ø2.6 (testte Ø2.9 bile geniş geldi)
+PLAKA_GECIS, PLAKA_PI = 1.2, 0.6         # alt plaka: M3 geçiş Ø2.4, Pi kılavuz Ø1.2 (daha dar istendi)
 import robot_v4 as _v4  # noqa: E402
 _v4.M3_PILOT = M3_PILOT                  # v4'ten gelen korna da aynı kılavuzu kullansın
 _v4.SPLINE_D = 5.4                       # korna mil yuvası: delikler geniş basıldığı için 5.7 → 5.4
@@ -155,11 +156,11 @@ def alt_plaka(x, y, z):
                       for xx in (BUS_KART[0] - 2, DC_X - 8.5)]))                                   # arka kaburgalar
     p = Un(p, ayak, ray, bus)
     p = I(p, ic)
-    kes = [cyl(x, y, z, "z", (px, py), M2_PILOT, PLAKA_T - 2, PI_Z + 1) for px, py in PI_DELIK]   # M2 üstten, ayağa diş açar
+    kes = [cyl(x, y, z, "z", (px, py), PLAKA_PI, PLAKA_T - 2, PI_Z + 1) for px, py in PI_DELIK]   # M2 üstten, ayağa diş açar
     for cx, cy in KOSE:
-        kes += [cyl(x, y, z, "z", (cx, cy), M3_GECIS, -1, PLAKA_T + 1), cyl(x, y, z, "z", (cx, cy), 3.3, -0.01, 1.6, M3_GECIS)]
+        kes += [cyl(x, y, z, "z", (cx, cy), PLAKA_GECIS, -1, PLAKA_T + 1), cyl(x, y, z, "z", (cx, cy), 3.3, -0.01, 1.6, PLAKA_GECIS)]
     for cx, cy in FAN_AYAK:     # fan çerçevesi ayakları: M3 alttan
-        kes += [cyl(x, y, z, "z", (cx, cy), M3_GECIS, -1, PLAKA_T + 1), cyl(x, y, z, "z", (cx, cy), 3.3, -0.01, 1.6, M3_GECIS)]
+        kes += [cyl(x, y, z, "z", (cx, cy), PLAKA_GECIS, -1, PLAKA_T + 1), cyl(x, y, z, "z", (cx, cy), 3.3, -0.01, 1.6, PLAKA_GECIS)]
     for i in range(6):
         kes.append(box(x, y, z, PI_X0 + 12, PI_X1 - 12, -20 + i * 7, -17 + i * 7, -1, PLAKA_T + 1))
     for fx, fy in ((-40, -32), (40, -32), (-40, 32), (40, 32)):
